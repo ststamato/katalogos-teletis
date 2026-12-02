@@ -156,7 +156,9 @@ function tokenSetup(){
  <li>Πατήστε <b>Generate token</b>, αντιγράψτε το κλειδί (ξεκινά με <code>github_pat_</code>) και επικολλήστε το εδώ:</li></ol>
  <input id="tk" placeholder="github_pat_…" autocomplete="off" autocapitalize="off"><button class="btn gold wide" id="ok">Αποθήκευση κλειδιού</button></div>`;
  $('#ok').onclick=async()=>{const v=$('#tk').value.trim();if(!v)return;localStorage.gh_token=v;
-  try{const r=await gh.api('');if(!r.permissions||!r.permissions.push)throw new Error('χωρίς δικαίωμα εγγραφής');toast('Συνδέθηκε ✓');adminGate()}
+  try{await gh.api('').catch(e=>{throw new Error(String(e.message).startsWith('404')?'δεν έχει πρόσβαση στο katalogos-teletis':e.message)});
+   await gh.api('/git/blobs',{method:'POST',body:JSON.stringify({content:'test',encoding:'utf-8'})}).catch(()=>{throw new Error('χωρίς δικαίωμα εγγραφής (Contents: Read and write)')});
+   toast('Συνδέθηκε ✓');adminGate()}
   catch(e){localStorage.removeItem('gh_token');alert('Το κλειδί δεν δουλεύει: '+e.message+'\n\nΕλέγξτε ότι επιλέξατε το katalogos-teletis και Contents: Read and write.')}};
 }
 
