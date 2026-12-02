@@ -45,6 +45,8 @@ input,textarea{width:100%;font:16px -apple-system,sans-serif;padding:12px;border
 .box{padding:20px 18px;max-width:520px;margin:0 auto;line-height:1.5;font-size:15px}
 .box ol{padding-left:20px}.box li{margin-bottom:8px}
 .box a{color:var(--gold);font-weight:600}
+.dots{display:flex;gap:14px;justify-content:center;margin:10px 0 22px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.dots i.on{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}.pad button{height:76px;border-radius:50%;border:0;background:#fff;font-size:28px;box-shadow:0 1px 4px #0002;color:var(--ink)}.pad button:active{background:#e9e4da}.pad button[disabled]{visibility:hidden}
 /* admin */
 .adm header{background:#3a2f22}
 .atabs{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 12px 8px;box-shadow:0 2px 6px #0001}
@@ -124,10 +126,15 @@ function resize(file,max,q){return new Promise((res,rej)=>{const u=URL.createObj
 async function adminGate(){
  document.body.className='adm';
  if(sessionStorage.pin_ok!=='1'){
-  app.innerHTML=`<header><h1>Ο κατάλογός μου</h1><p>Είσοδος</p></header><div class="box"><label>PIN</label>
-   <input id="pin" type="password" inputmode="numeric" autocomplete="off"><button class="btn gold wide" id="go">Είσοδος</button></div>`;
-  const go=async()=>{if(await sha256($('#pin').value.trim())===PIN_HASH){sessionStorage.pin_ok='1';adminGate()}else{toast('Λάθος PIN');$('#pin').value=''}};
-  $('#go').onclick=go;$('#pin').onkeydown=e=>e.key=='Enter'&&go();$('#pin').focus();return}
+  app.innerHTML=`<header><h1>Ο κατάλογός μου</h1><p>Είσοδος</p></header><div class="box" style="text-align:center">
+   <p>Πληκτρολογήστε το PIN</p><div id="dots" class="dots"></div>
+   <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(x=>`<button ${x===''?'disabled':''} data-k="${x}">${x}</button>`).join('')}</div></div>`;
+  let pin='';const dots=()=>$('#dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<pin.length?'on':''}"></i>`).join('');dots();
+  document.querySelectorAll('.pad button').forEach(b=>b.onclick=async()=>{const k=b.dataset.k;if(k==='')return;
+   pin=k==='⌫'?pin.slice(0,-1):(pin+k).slice(0,8);dots();
+   if(pin.length>=4&&await sha256(pin)===PIN_HASH){sessionStorage.pin_ok='1';adminGate()}
+   else if(pin.length>=6){toast('Λάθος PIN');pin='';dots()}});
+  return}
  if(!gh.tok())return tokenSetup();
  app.innerHTML=`<header><h1>Ο κατάλογός μου</h1><p>Φόρτωση…</p></header>`;
  let cat;try{cat=await gh.catalog()}catch(e){
