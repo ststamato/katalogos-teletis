@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Κατάλογος Τελετής</title>
 <style>
-:root{--bg:#f6f3ee;--ink:#1c2530;--gold:#b8924a;--muted:#7b766e;--f:#7a4a24;--s:#2f6b4f;--w:#8a3b6b}
+:root{--bg:#f6f3ee;--ink:#1c2530;--gold:#b8924a;--muted:#7b766e;--f:#7a4a24;--s:#2f6b4f;--w:#8a3b6b;--red:#a33}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 header{background:var(--ink);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 16px;text-align:center}
@@ -32,7 +32,7 @@ nav button i{position:absolute;top:6px;right:calc(50% - 24px);background:var(--g
 #view .bar{display:flex;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#111;align-items:center}
 #view .bar span{color:#fff;font-weight:600;font-size:17px;flex:1}
 .btn{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600}
-.btn.gold{background:var(--gold);color:#fff}.btn.ghost{background:#333;color:#fff}
+.btn.gold{background:var(--gold);color:#fff}.btn.ghost{background:#333;color:#fff}.btn.red{background:var(--red);color:#fff}.btn.light{background:#e9e4da;color:var(--ink)}
 #view .close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;background:#0008;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:20px}
 .sum{padding:16px}.sum h3{font-family:Georgia,serif;font-weight:400;margin:18px 0 8px}
 .row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
@@ -42,76 +42,199 @@ nav button i{position:absolute;top:6px;right:calc(50% - 24px);background:var(--g
 label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px}
 input,textarea{width:100%;font:16px -apple-system,sans-serif;padding:12px;border:1px solid #d8d2c6;border-radius:10px;background:#fff}
 .wide{width:100%;margin-top:14px;padding:16px}
+.box{padding:20px 18px;max-width:520px;margin:0 auto;line-height:1.5;font-size:15px}
+.box ol{padding-left:20px}.box li{margin-bottom:8px}
+.box a{color:var(--gold);font-weight:600}
 /* admin */
 .adm header{background:#3a2f22}
-.atabs{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 12px;display:flex;gap:6px;box-shadow:0 2px 6px #0001}
-.atabs button{flex:1;border:2px solid transparent;border-radius:10px;padding:10px 4px;color:#fff;font-size:14px;font-weight:600;opacity:.5}
-.atabs button.on{opacity:1;border-color:var(--ink)}
+.atabs{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 12px 8px;box-shadow:0 2px 6px #0001}
+.atabs .t{display:flex;gap:6px}
+.atabs .t button{flex:1;border:2px solid transparent;border-radius:10px;padding:10px 4px;color:#fff;font-size:14px;font-weight:600;opacity:.5}
+.atabs .t button.on{opacity:1;border-color:var(--ink)}
 .atabs .f{background:var(--f)}.atabs .s{background:var(--s)}.atabs .w{background:var(--w)}
+.atabs .tools{display:flex;gap:6px;margin-top:8px;align-items:center}
+.atabs .tools .btn{padding:9px 10px;font-size:13px}
+#status{font-size:12px;color:var(--muted);flex:1;text-align:right}
 .grp h2{font-size:15px;margin:16px 14px 6px}
 .ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:5px;padding:0 12px}
-.ac{position:relative}.ac img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;-webkit-touch-callout:none;user-select:none}
+.ac{position:relative}.ac img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;background:#e3ddd2;-webkit-touch-callout:none;user-select:none}
 .ac[data-c] img{outline:4px solid var(--k);outline-offset:-4px}
 .ac[data-c]::after{content:var(--l);position:absolute;left:4px;top:4px;background:var(--k);color:#fff;font-size:10px;padding:2px 5px;border-radius:4px}
 .ac[data-c=f]{--k:var(--f);--l:"Φέρετρο"}.ac[data-c=s]{--k:var(--s);--l:"Στολισμός"}.ac[data-c=w]{--k:var(--w);--l:"Στεφάνι"}
+.del .ac img{opacity:.85}.del .ac::before{content:"✕";position:absolute;right:4px;top:4px;background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px;z-index:1}
 .abar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #0001;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}
 .abar .btn{flex:1;padding:14px 6px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;display:none;z-index:20;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="toast"></div>
 <div id="view"><button class="close" onclick="closeView()">✕</button><img><div class="bar"><span></span><button class="btn gold" id="pick"></button></div></div>
 <script>
 const GROUPS=[{"t": "ΦΕΡΕΤΡΑ", "i": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]}, {"t": "Στολισμος φερέτρου", "i": [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34]}, {"t": "Φέρετρο", "i": [35, 36, 37, 38, 39, 40, 41, 42]}, {"t": "Στολισμος Λακης", "i": [43, 44]}, {"t": "Καρδιά τελετής", "i": [45, 46, 47, 48, 49, 50]}, {"t": "Σταυρος τελετής", "i": [51, 52, 53]}, {"t": "Σταυρος τελετής", "i": [54, 55, 56]}, {"t": "Κορώνακι τελετής", "i": [57, 58, 59]}, {"t": "Οχήματα τελετής", "i": [60, 61, 62, 63, 64, 65]}, {"t": "Τραπέζι συλλυπητηρίων", "i": [66, 67, 68]}, {"t": "Στεφανια", "i": [69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156]}, {"t": "Τελετή · 2022-03", "i": [157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231]}, {"t": "Τελετή · 2024-04", "i": [232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279]}, {"t": "Τελετή Υδρα", "i": [280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315]}, {"t": "Αποτέφρωση Ριτσωνα", "i": [316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351]}, {"t": "Αγια Παρασκευή πλατεία", "i": [352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385]}, {"t": "Τελετή · 2024-02", "i": [386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413]}, {"t": "Φανερωμενη Χολαργου", "i": [414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439]}, {"t": "Κοιμητηριο Παπαγου", "i": [440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464]}, {"t": "Αγια τριάδα Χολαργου", "i": [465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489]}, {"t": "Προφήτης Ηλιας Αγια Παρασκευή", "i": [490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511]}, {"t": "Τελετή · 2024-02", "i": [512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533]}, {"t": "Κοιμητηριο Βυρωνα", "i": [534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552]}, {"t": "Αγγλικάνικη εκκλησία", "i": [553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571]}, {"t": "Τελετή · 2024-04", "i": [572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590]}, {"t": "Κοιμητηριο Κηφισιας", "i": [591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608]}, {"t": "Α Κοιμητηριο Αθηνών", "i": [609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624]}, {"t": "Χολαργός Κοιμητηριο", "i": [625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635]}, {"t": "Τιμιος Σταυρος Χολαργός", "i": [636, 637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650]}, {"t": "Λεγραινά", "i": [651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664]}, {"t": "Τελετή · 2022-11", "i": [665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677]}, {"t": "Μεταμόρφωση Σωτήρος Χαλανδρι", "i": [678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689]}, {"t": "Τελετή Μεσολόγγι", "i": [690, 691, 692, 693, 694, 695, 696, 697, 698, 699]}, {"t": "Κοιμητηριο Ζωγραφου", "i": [700, 701, 702, 703, 704, 705, 706, 707, 708]}, {"t": "Καλύβια Κοιμητηριο", "i": [709, 710, 711, 712, 713, 714, 715, 716, 717]}, {"t": "Γλυκα νερά Κοιμητηριο", "i": [718, 719, 720, 721, 722, 723, 724, 725, 726]}, {"t": "Παλιό Φάληρο", "i": [727, 728, 729, 730]}, {"t": "Κοιμητηριο Μαρκοπουλου", "i": [731, 732, 733, 734, 735, 736, 737, 738]}, {"t": "Τελετή Ναυπακτος", "i": [739, 740, 741, 742, 743, 744, 745]}, {"t": "Κοιμητηριο νέο Γλυφαδας", "i": [746, 747, 748, 749, 750, 751, 752]}, {"t": "Μνημόσυνο τρισάγιο", "i": [753, 754, 755, 756, 757]}, {"t": "Ρωσική εκκλησία", "i": [758, 759, 760, 761]}, {"t": "Τελετή · 2022-08", "i": [762, 763, 764, 765]}, {"t": "Διπλή τελετή", "i": [766, 767, 768]}, {"t": "Τελετή Νέα Μάκρη", "i": [769, 770, 771]}, {"t": "Μνημόσυνο Α Κοιμ. Αθηνών", "i": [772, 773, 774]}, {"t": "Κοιμητηριο Χολαργου", "i": [775, 776]}], PRE={"f": [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 18, 37, 158, 161, 162, 167, 169, 176, 181, 241, 242, 245, 253, 419, 420, 427, 446, 447, 449, 450, 595, 596, 597, 604, 629, 632, 635, 666, 672, 681, 684], "s": [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 43, 44], "w": [69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156]};
-const CAT={f:{name:"Φέρετρα",p:"Φ",ic:"⚱︎"},s:{name:"Στολισμός",p:"Σ",ic:"✿"},w:{name:"Στεφάνια",p:"ΣΤ",ic:"❀"}};
+const REPO="ststamato/katalogos-teletis", BRANCH="main";
+const PIN_HASH="c7ad43af1258979d8cdd04bf6aa900a38d05295517e17d6b2f71709a5dce2a8a";
+const CAT={f:{name:"Φέρετρα",one:"Φέρετρο",p:"Φ",ic:"⚱︎"},s:{name:"Στολισμός",one:"Στολισμός",p:"Σ",ic:"✿"},w:{name:"Στεφάνια",one:"Στεφάνι",p:"ΣΤ",ic:"❀"}};
 const K=["f","s","w"], MULTI={w:true};
 const $=s=>document.querySelector(s), app=$('#app');
 const enc=a=>a.map(n=>n.toString(36)).join('.'), dec=s=>s?s.split('.').map(x=>parseInt(x,36)).filter(n=>!isNaN(n)):[];
 const pad=n=>String(n).padStart(2,'0');
+const toast=(t,ms=2500)=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);if(ms)e._t=setTimeout(()=>e.style.display='none',ms)};
+const local={}; // εικόνες που μόλις ανέβηκαν (πριν ενημερωθεί η σελίδα)
+const src=(n,big)=>local[n]?(big?local[n].i:local[n].t):`${big?'i':'t'}/${n}.jpg`;
 let view=null;
 function closeView(){$('#view').style.display='none'}
 function showView(img,label,btnText,btnCls,onPick){view=onPick;const v=$('#view');v.querySelector('img').src=img;v.querySelector('span').textContent=label;
- const b=$('#pick');b.style.display=onPick?'':'none';b.textContent=btnText;b.className='btn '+btnCls;v.style.display='flex'}
+ const b=$('#pick');b.style.display=onPick?'':'none';b.textContent=btnText||'';b.className='btn '+(btnCls||'');v.style.display='flex'}
 $('#pick').onclick=()=>view&&view();
+const defaultCatalog=()=>({v:1,f:[...PRE.f],s:[...PRE.s],w:[...PRE.w],uploads:[],deleted:[],next:GROUPS.reduce((a,g)=>Math.max(a,...g.i),0)+1});
+async function loadPublicCatalog(){try{const r=await fetch('catalog.json?t='+Date.now());if(r.ok)return await r.json()}catch(e){}return defaultCatalog()}
 
-/* ---------- ADMIN (ο κατάλογός σου) ---------- */
-function admin(){
+/* ---------- GitHub ---------- */
+const gh={
+ tok:()=>localStorage.gh_token,
+ async api(path,opt={}){const r=await fetch('https://api.github.com/repos/'+REPO+path,{...opt,headers:{Authorization:'Bearer '+gh.tok(),Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,140))}return r.status==204?null:r.json()},
+ async catalog(){const r=await gh.api('/contents/catalog.json?ref='+BRANCH).catch(e=>{if(String(e.message).startsWith('404'))return null;throw e});
+  if(!r)return defaultCatalog();return JSON.parse(decodeURIComponent(escape(atob(r.content.replace(/\n/g,'')))))},
+ // ένα commit με πολλά αρχεία: files=[{path,b64}|{path,remove:true}]
+ async commit(files,msg){
+  const ref=await gh.api('/git/ref/heads/'+BRANCH), head=ref.object.sha;
+  const base=(await gh.api('/git/commits/'+head)).tree.sha;
+  const tree=[];
+  for(const f of files){
+   if(f.remove){tree.push({path:f.path,mode:'100644',type:'blob',sha:null});continue}
+   const b=await gh.api('/git/blobs',{method:'POST',body:JSON.stringify({content:f.b64,encoding:'base64'})});
+   tree.push({path:f.path,mode:'100644',type:'blob',sha:b.sha});
+  }
+  const t=await gh.api('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base,tree})});
+  const c=await gh.api('/git/commits',{method:'POST',body:JSON.stringify({message:msg,tree:t.sha,parents:[head]})});
+  await gh.api('/git/refs/heads/'+BRANCH,{method:'PATCH',body:JSON.stringify({sha:c.sha})});
+ }
+};
+const b64json=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function resize(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',q);res({b64:d.split(',')[1],url:d})};
+ im.onerror=()=>rej(new Error('Δεν διαβάστηκε η εικόνα'));im.src=u})}
+
+/* ---------- ΕΙΣΟΔΟΣ ΔΙΑΧΕΙΡΙΣΤΗ ---------- */
+async function adminGate(){
  document.body.className='adm';
- let m=JSON.parse(localStorage.adm_v1||'null');
- if(!m){m={};K.forEach(k=>PRE[k].forEach(n=>m[n]=k))}
- let order=JSON.parse(localStorage.adm_ord_v1||'null')||{f:[...PRE.f],s:[...PRE.s],w:[...PRE.w]};
- let cur='f';
- const save=()=>{localStorage.adm_v1=JSON.stringify(m);localStorage.adm_ord_v1=JSON.stringify(order)};
+ if(sessionStorage.pin_ok!=='1'){
+  app.innerHTML=`<header><h1>Ο κατάλογός μου</h1><p>Είσοδος</p></header><div class="box"><label>PIN</label>
+   <input id="pin" type="password" inputmode="numeric" autocomplete="off"><button class="btn gold wide" id="go">Είσοδος</button></div>`;
+  const go=async()=>{if(await sha256($('#pin').value.trim())===PIN_HASH){sessionStorage.pin_ok='1';adminGate()}else{toast('Λάθος PIN');$('#pin').value=''}};
+  $('#go').onclick=go;$('#pin').onkeydown=e=>e.key=='Enter'&&go();$('#pin').focus();return}
+ if(!gh.tok())return tokenSetup();
+ app.innerHTML=`<header><h1>Ο κατάλογός μου</h1><p>Φόρτωση…</p></header>`;
+ let cat;try{cat=await gh.catalog()}catch(e){
+  if(/^40[13]/.test(e.message)){localStorage.removeItem('gh_token');toast('Το κλειδί GitHub δεν δουλεύει — βάλτε το ξανά',4000);return tokenSetup()}
+  app.innerHTML=`<div class="box">Δεν φόρτωσε ο κατάλογος. Ελέγξτε τη σύνδεση και ανανεώστε.<br><small>${e.message}</small></div>`;return}
+ // μεταφορά επιλογών που είχαν γίνει παλιά μόνο σε αυτή τη συσκευή
+ const old=localStorage.adm_ord_v1;
+ if(old&&!localStorage.adm_migrated){localStorage.adm_migrated='1';
+  if(confirm('Βρέθηκαν επιλογές που είχατε κάνει σε αυτό το κινητό. Να μεταφερθούν στον κατάλογο;')){const o=JSON.parse(old);K.forEach(k=>cat[k]=o[k].filter(n=>!cat.deleted.includes(n)));cat._dirty=true}}
+ admin(cat);
+}
+function tokenSetup(){
+ const name=encodeURIComponent('Κατάλογος τελετής');
+ app.innerHTML=`<header><h1>Ο κατάλογός μου</h1><p>Σύνδεση με GitHub (μία φορά)</p></header><div class="box">
+ <p>Για να αποθηκεύονται οι αλλαγές και οι φωτογραφίες σας, χρειάζεται ένα κλειδί GitHub που επιτρέπει αλλαγές <b>μόνο</b> σε αυτόν τον κατάλογο.</p>
+ <ol><li>Πατήστε <a href="https://github.com/settings/personal-access-tokens/new?name=${name}&target_name=ststamato&expires_in=none&contents=write" target="_blank">αυτόν τον σύνδεσμο</a> (συνδεθείτε στο GitHub αν σας ζητηθεί).</li>
+ <li>Στο <b>Repository access</b> επιλέξτε <b>Only select repositories</b> → <b>katalogos-teletis</b>.</li>
+ <li>Στο <b>Permissions</b> → <b>Contents</b> να είναι <b>Read and write</b>.</li>
+ <li>Πατήστε <b>Generate token</b>, αντιγράψτε το κλειδί (ξεκινά με <code>github_pat_</code>) και επικολλήστε το εδώ:</li></ol>
+ <input id="tk" placeholder="github_pat_…" autocomplete="off" autocapitalize="off"><button class="btn gold wide" id="ok">Αποθήκευση κλειδιού</button></div>`;
+ $('#ok').onclick=async()=>{const v=$('#tk').value.trim();if(!v)return;localStorage.gh_token=v;
+  try{const r=await gh.api('');if(!r.permissions||!r.permissions.push)throw new Error('χωρίς δικαίωμα εγγραφής');toast('Συνδέθηκε ✓');adminGate()}
+  catch(e){localStorage.removeItem('gh_token');alert('Το κλειδί δεν δουλεύει: '+e.message+'\n\nΕλέγξτε ότι επιλέξατε το katalogos-teletis και Contents: Read and write.')}};
+}
+
+/* ---------- ΔΙΑΧΕΙΡΙΣΗ ---------- */
+function admin(cat){
+ let cur='f', delMode=false, dirty=!!cat._dirty, busy=false; delete cat._dirty;
+ const m={};K.forEach(k=>cat[k].forEach(n=>m[n]=k));
+ const gone=new Set(cat.deleted);
  app.innerHTML=`<header><h1>Ο κατάλογός μου</h1><p>Πατήστε για να βάλετε/βγάλετε · Κρατήστε πατημένο για μεγέθυνση</p></header>
- <div class="atabs">${K.map(k=>`<button class="${k}" data-k="${k}">${CAT[k].name} <span></span></button>`).join('')}</div>
- ${GROUPS.map(g=>`<div class="grp"><h2>${g.t}</h2><div class="ag">${g.i.map(n=>`<div class="ac" data-n="${n}"><img loading="lazy" src="t/${n}.jpg"></div>`).join('')}</div></div>`).join('')}
+ <div class="atabs"><div class="t">${K.map(k=>`<button class="${k}" data-k="${k}">${CAT[k].name} <span></span></button>`).join('')}</div>
+ <div class="tools"><button class="btn light" id="add">＋ Προσθήκη</button><button class="btn light" id="delm">🗑 Διαγραφή</button><span id="status"></span></div></div>
+ <input type="file" id="file" accept="image/*" multiple hidden>
+ <div id="groups"></div>
  <div class="abar"><button class="btn ghost" id="prev">Προεπισκόπηση</button><button class="btn gold" id="share">Αποστολή σε πελάτη</button></div>`;
- const cells=[...document.querySelectorAll('.ac')];
- function draw(){cells.forEach(c=>{const k=m[c.dataset.n];k?c.dataset.c=k:delete c.dataset.c});
-  document.querySelectorAll('.atabs button').forEach(b=>{b.classList.toggle('on',b.dataset.k==cur);b.querySelector('span').textContent='('+order[b.dataset.k].length+')'});save()}
- document.querySelectorAll('.atabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;draw()});
- cells.forEach(c=>{let t,lp=0;const n=+c.dataset.n;
-  c.addEventListener('touchstart',()=>{lp=0;t=setTimeout(()=>{lp=1;showView(`i/${n}.jpg`,'',null)},450)},{passive:true});
-  ['touchend','touchmove','touchcancel'].forEach(e=>c.addEventListener(e,()=>clearTimeout(t),{passive:true}));
-  c.oncontextmenu=e=>e.preventDefault();
-  c.onclick=()=>{if(lp){lp=0;return}const old=m[n];
-   if(old){order[old]=order[old].filter(x=>x!=n);delete m[n]}
-   if(old!=cur){m[n]=cur;order[cur].push(n)}draw()}});
- const link=()=>location.origin+location.pathname+'#c='+K.map(k=>enc(order[k])).join('~');
+ function groupsHtml(){
+  const ups=cat.uploads.filter(n=>!gone.has(n)).reverse();
+  const gs=(ups.length?[{t:'Νέες φωτογραφίες',i:ups}]:[]).concat(GROUPS.map(g=>({t:g.t,i:g.i.filter(n=>!gone.has(n))}))).filter(g=>g.i.length);
+  return gs.map(g=>`<div class="grp"><h2>${g.t}</h2><div class="ag">${g.i.map(n=>`<div class="ac" data-n="${n}"><img loading="lazy" src="${src(n)}"></div>`).join('')}</div></div>`).join('');
+ }
+ function status(){$('#status').textContent=busy?'Αποθήκευση…':dirty?'Μη αποθηκευμένες αλλαγές':'Αποθηκεύτηκε ✓'}
+ function draw(){document.querySelectorAll('.ac').forEach(c=>{const k=m[c.dataset.n];k?c.dataset.c=k:delete c.dataset.c});
+  document.querySelectorAll('.atabs .t button').forEach(b=>{b.classList.toggle('on',b.dataset.k==cur);b.querySelector('span').textContent='('+cat[b.dataset.k].length+')'});
+  $('#add').textContent='＋ Προσθήκη σε '+CAT[cur].name;
+  document.body.classList.toggle('del',delMode);$('#delm').textContent=delMode?'✓ Τέλος διαγραφής':'🗑 Διαγραφή';$('#delm').className='btn '+(delMode?'red':'light');status()}
+ function bind(){
+  $('#groups').innerHTML=groupsHtml();
+  document.querySelectorAll('.ac').forEach(c=>{let t,lp=0;const n=+c.dataset.n;
+   c.addEventListener('touchstart',()=>{lp=0;t=setTimeout(()=>{lp=1;showView(src(n,1),m[n]?CAT[m[n]].one:'')},450)},{passive:true});
+   ['touchend','touchmove','touchcancel'].forEach(e=>c.addEventListener(e,()=>clearTimeout(t),{passive:true}));
+   c.oncontextmenu=e=>e.preventDefault();
+   c.onclick=()=>{if(lp){lp=0;return}
+    if(delMode){if(!confirm('Οριστική διαγραφή αυτής της φωτογραφίας;'))return;
+     const k=m[n];if(k){cat[k]=cat[k].filter(x=>x!=n);delete m[n]}gone.add(n);cat.deleted.push(n);pendingDel.push(n);c.remove();dirty=true;draw();schedule();return}
+    const old=m[n];if(old){cat[old]=cat[old].filter(x=>x!=n);delete m[n]}
+    if(old!=cur){m[n]=cur;cat[cur].push(n)}dirty=true;draw();schedule()}});
+  draw();
+ }
+ let pendingDel=[], timer=null;
+ function schedule(){clearTimeout(timer);timer=setTimeout(saveNow,2500)}
+ async function saveNow(extra=[],msg='Ενημέρωση καταλόγου'){
+  if(busy){schedule();return}
+  if(!dirty&&!extra.length)return;
+  busy=true;status();
+  const dels=pendingDel.splice(0);
+  try{
+   await gh.commit([...extra,...dels.flatMap(n=>[{path:`i/${n}.jpg`,remove:true},{path:`t/${n}.jpg`,remove:true}]),{path:'catalog.json',b64:b64json(cat)}],msg);
+   dirty=false;
+  }catch(e){pendingDel.unshift(...dels);toast('Δεν αποθηκεύτηκε — θα ξαναδοκιμάσω ('+e.message.slice(0,40)+')',4000);setTimeout(schedule,4000)}
+  busy=false;status();
+ }
+ window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
+ document.querySelectorAll('.atabs .t button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;draw()});
+ $('#delm').onclick=()=>{delMode=!delMode;draw();if(delMode)toast('Πατήστε μια φωτογραφία για οριστική διαγραφή',3500)};
+ $('#add').onclick=()=>$('#file').click();
+ $('#file').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  const k=cur, out=[];
+  for(let j=0;j<files.length;j++){toast(`Ετοιμασία φωτογραφίας ${j+1}/${files.length}…`,0);
+   try{const big=await resize(files[j],1200,.8),th=await resize(files[j],320,.7);const n=cat.next++;
+    local[n]={i:big.url,t:th.url};out.push({path:`i/${n}.jpg`,b64:big.b64},{path:`t/${n}.jpg`,b64:th.b64});
+    cat.uploads.push(n);cat[k].push(n);m[n]=k}catch(err){toast(err.message,3000)}}
+  if(!out.length)return;
+  toast('Ανέβασμα…',0);dirty=true;bind();
+  clearTimeout(timer);await saveNow(out,`Νέες φωτογραφίες (${out.length/2})`);
+  toast(dirty?'Το ανέβασμα απέτυχε — ξαναδοκιμάζω':`Προστέθηκαν ${out.length/2} στα ${CAT[k].name} ✓ (σε ~1 λεπτό φαίνονται και στους πελάτες)`,4500);
+ };
+ const link=()=>location.origin+location.pathname+'#c='+K.map(k=>enc(cat[k])).join('~');
  $('#prev').onclick=()=>window.open(link(),'_blank');
- $('#share').onclick=()=>{const u=link();if(navigator.share)navigator.share({title:'Κατάλογος Τελετής',url:u}).catch(()=>{});
-  else{navigator.clipboard.writeText(u);alert('Ο σύνδεσμος αντιγράφηκε')}};
- draw();
+ $('#share').onclick=async()=>{if(dirty||busy){toast('Αποθήκευση…',0);clearTimeout(timer);await saveNow()}
+  const u=link();if(navigator.share)navigator.share({title:'Κατάλογος Τελετής',url:u}).catch(()=>{});
+  else{navigator.clipboard.writeText(u);toast('Ο σύνδεσμος αντιγράφηκε')}};
+ bind();
+ if(dirty)schedule();
 }
 
 /* ---------- ΠΕΛΑΤΗΣ ---------- */
-function client(hash){
+async function client(hash){
+ const cat=await loadPublicCatalog(), gone=new Set(cat.deleted||[]);
  const parts=hash.slice(3).split('~'), items={};
- K.forEach((k,j)=>items[k]=dec(parts[j]).map((n,i)=>({code:`${CAT[k].p}-${pad(i+1)}`,n})));
+ K.forEach((k,j)=>items[k]=dec(parts[j]).filter(n=>!gone.has(n)).map((n,i)=>({code:`${CAT[k].p}-${pad(i+1)}`,n})));
  const key='cl_'+hash.length+'_'+hash.slice(-12);
  const st=JSON.parse(localStorage[key]||'{"f":[],"s":[],"w":[]}');
  const saveSt=()=>localStorage[key]=JSON.stringify(st);
  const find=code=>{for(const k of K){const it=items[k].find(i=>i.code==code);if(it)return[k,it]}};
+ K.forEach(k=>st[k]=st[k].filter(c=>find(c)));
  const tabs=K.filter(k=>items[k].length).concat('sum');
  let tab=tabs[0];
  function toggle(k,code){const a=st[k],i=a.indexOf(code);if(i>=0)a.splice(i,1);else if(MULTI[k])a.push(code);else st[k]=[code];saveSt()}
@@ -142,7 +265,7 @@ function client(hash){
  }
  render();
 }
-location.hash.startsWith('#c=')?client(location.hash):admin();
+location.hash.startsWith('#c=')?client(location.hash):adminGate();
 addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
