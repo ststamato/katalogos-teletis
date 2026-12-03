@@ -56,6 +56,10 @@ input,textarea{width:100%;font:16px -apple-system,sans-serif;padding:12px;border
 .sheet h3{margin:0 0 10px;font-family:Georgia,serif;font-weight:400;text-align:center}
 .opt{display:flex;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .opt div{flex:1}.opt small{display:block;color:var(--muted);font-size:12px}.opt .btn{padding:10px 12px;font-size:14px}
+.sendrow{margin-bottom:14px}.btn.big{width:100%;padding:18px 14px;font-size:20px;color:#fff;border-radius:14px;display:block}
+.btn.big small{display:block;font-size:13px;font-weight:400;opacity:.85;margin-top:3px}
+.btn.big.f{background:var(--f)}.btn.big.s{background:var(--s)}.btn.big.w{background:var(--w)}.btn.big.all{background:var(--gold)}
+.peek{border:0;background:none;color:var(--muted);font-size:14px;padding:8px;width:100%}
 /* admin */
 
 .atabs{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 12px 8px;box-shadow:0 2px 6px #0001}
@@ -90,6 +94,7 @@ const HEAD=(sub,extra='')=>`<header><div class="brand">ΓΡΑΦΕΙΟ ΤΕΛΕΤ
  ☎ <a href="tel:2106542000">210 654 2000</a> · 24ωρο <a href="tel:6987171717">6987 171717</a><br><a href="mailto:info@staurakaki.gr">info@staurakaki.gr</a></div>${extra}</header>`;
 const REPO="ststamato/katalogos-teletis", BRANCH="main";
 const OWNER_HASH="f5667a5004e532342668d2155abbf7726ae3610bfa9590952cc8c53144ff5835";
+const SEND_HASH="478903bb4f65b2b97d64b6812a590fdefd919fe33cab92a2b80368a2a2e6619e"; // σύνδεσμος μόνο για αποστολή
 const PIN_HASH="c7ad43af1258979d8cdd04bf6aa900a38d05295517e17d6b2f71709a5dce2a8a";
 const CAT={f:{name:"Φέρετρα",one:"Φέρετρο",p:"Φ",ic:"⚱︎"},s:{name:"Στολισμός",one:"Στολισμός",p:"Σ",ic:"✿"},w:{name:"Στεφάνια",one:"Στεφάνι",p:"ΣΤ",ic:"❀"}};
 const K=["f","s","w"], MULTI={w:true};
@@ -150,6 +155,22 @@ async function adminGate(){
   try{const o=JSON.parse(old);K.forEach(k=>cat[k]=o[k].filter(n=>!(cat.deleted||[]).includes(n)));cat._dirty=true}catch(e){}}
  admin(cat,online);
 }
+/* ---------- ΑΠΟΣΤΟΛΗ ΚΑΤΑΛΟΓΩΝ ---------- */
+const catLink=(cat,only)=>CF+'/#d='+K.map(k=>!only||only==k?enc(cat[k]):'').join('~');
+function shareCat(cat,only){const u=catLink(cat,only),t='Γραφείο Τελετών Σταυρακάκη – Κατάλογος '+(only?CAT[only].name:'επιλογών');
+ if(navigator.share)navigator.share({title:t,url:u}).catch(()=>{});else{navigator.clipboard.writeText(u);toast('Ο σύνδεσμος αντιγράφηκε')}}
+function sendButtons(cat){return [...K,null].map(k=>{const n=k?cat[k].length:K.reduce((a,x)=>a+cat[x].length,0);
+ return `<div class="sendrow"><button class="btn big ${k||'all'}" data-send="${k||''}">📤 Στείλε ${k?CAT[k].name:'όλα μαζί'}<small>${n} φωτογραφίες</small></button>
+  <button class="peek" data-peek="${k||''}">👁 Δείτε πρώτα</button></div>`}).join('')}
+function bindSend(root,cat){root.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>shareCat(cat,b.dataset.send||null));
+ root.querySelectorAll('[data-peek]').forEach(b=>b.onclick=()=>window.open(catLink(cat,b.dataset.peek||null),'_blank'))}
+async function sendOnly(){
+ document.body.className='';app.innerHTML=HEAD('Φόρτωση…');
+ let cat=null;try{cat=await api.state()}catch(e){}if(!cat)cat=await loadPublicCatalog();KVSET=new Set(cat.kv||[]);
+ app.innerHTML=HEAD('Αποστολή καταλόγου σε πελάτη')+`<div class="box"><p style="text-align:center;font-size:17px">Πατήστε τι θέλετε να στείλετε και διαλέξτε <b>WhatsApp</b>, <b>Viber</b> ή <b>Μηνύματα</b>.</p>${sendButtons(cat)}</div>`;
+ bindSend(app,cat);
+}
+
 /* ---------- ΔΙΑΧΕΙΡΙΣΗ ---------- */
 function admin(cat,online){
  let cur='f', delMode=false, dirty=!!cat._dirty, busy=false; delete cat._dirty;
@@ -160,7 +181,7 @@ function admin(cat,online){
  <div class="tools"><button class="btn light" id="add">＋ Προσθήκη</button><button class="btn light" id="delm">🗑 Διαγραφή</button><span id="status"></span></div></div>
  <input type="file" id="file" accept="image/*" multiple hidden>
  <div id="groups"></div>
- <div class="abar"><button class="btn gold" id="share">Κατάλογοι για πελάτη</button></div><div id="menu"></div>`;
+ <div class="abar"><button class="btn gold" id="share" style="font-size:18px;padding:16px">📤 Αποστολή σε πελάτη</button></div><div id="menu"></div>`;
  function groupsHtml(){
   const ups=cat.uploads.filter(n=>!gone.has(n)).reverse();
   const gs=(ups.length?[{t:'Νέες φωτογραφίες',i:ups}]:[]).concat(GROUPS.map(g=>({t:g.t,i:g.i.filter(n=>!gone.has(n))}))).filter(g=>g.i.length);
@@ -213,21 +234,11 @@ function admin(cat,online){
   dirty=true;bind();clearTimeout(timer);await saveNow();
   toast(`Προστέθηκαν ${ok} στα ${CAT[k].name} ✓`,3500);
  };
- const link=only=>CF+'/#d='+K.map(k=>!only||only==k?enc(cat[k]):'').join('~');
- const opts=[...K.map(k=>({k,t:'Μόνο '+CAT[k].name,n:cat[k].length})),{k:null,t:'Όλα μαζί',n:K.reduce((a,k)=>a+cat[k].length,0)}];
- const menu=$('#menu');
- const close=()=>menu.style.display='none';
+ const menu=$('#menu');const close=()=>menu.style.display='none';
  menu.onclick=e=>{if(e.target==menu)close()};
  $('#share').onclick=async()=>{if(dirty||busy){clearTimeout(timer);await saveNow()}
-  menu.innerHTML=`<div class="sheet"><h3>Κατάλογοι για πελάτη</h3>`+opts.map((o,i)=>`<div class="opt"><div><b>${o.t}</b><small>${o.n} φωτογραφίες</small></div>
-   <button class="btn light" data-v="${i}">Προβολή</button><button class="btn gold" data-s="${i}">Αποστολή</button></div>`).join('')+
-   `<button class="btn light wide" id="mclose">Κλείσιμο</button></div>`;
-  menu.style.display='flex';$('#mclose').onclick=close;
-  menu.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>window.open(link(opts[+b.dataset.v].k),'_blank'));
-  menu.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.s],u=link(o.k),
-    t='Γραφείο Τελετών Σταυρακάκη – Κατάλογος '+(o.k?CAT[o.k].name:'επιλογών');
-   if(navigator.share)navigator.share({title:t,url:u}).catch(()=>{});else{navigator.clipboard.writeText(u);toast('Ο σύνδεσμος αντιγράφηκε')}});
- };
+  menu.innerHTML=`<div class="sheet"><h3>Αποστολή σε πελάτη</h3>${sendButtons(cat)}<button class="btn light wide" id="mclose">Κλείσιμο</button></div>`;
+  menu.style.display='flex';$('#mclose').onclick=close;bindSend(menu,cat)};
  bind();
  if(dirty)schedule();
 }
@@ -312,6 +323,7 @@ function expired(){document.body.className='';app.innerHTML=HEAD('')+`<div class
  <p><a class="btn gold" style="display:inline-block;text-decoration:none" href="tel:2106542000">☎ 210 654 2000</a></p></div>`}
 (async()=>{
  const q=new URLSearchParams(location.search).get('k');
+ if(q&&await sha256(q)===SEND_HASH){localStorage.send_ok=SEND_HASH;localStorage.send_key=q}
  if(q&&await sha256(q)===OWNER_HASH){localStorage.owner_ok=OWNER_HASH;localStorage.owner_key=q}
  // ο κωδικός μένει στη διεύθυνση, ώστε η «Προσθήκη στην οθόνη αφετηρίας» να τον κρατά
  if(!q&&!location.hash&&localStorage.owner_ok===OWNER_HASH&&okey())history.replaceState(null,'',location.pathname+'?k='+encodeURIComponent(okey()))
@@ -328,6 +340,7 @@ function expired(){document.body.className='';app.innerHTML=HEAD('')+`<div class
  if(h.startsWith('#d='))return client(h);          // ισχύοντες σύνδεσμοι πελατών
  if(h.startsWith('#c='))return expired();          // παλιοί σύνδεσμοι: έληξαν
  if(localStorage.owner_ok===OWNER_HASH)return adminGate();
+ if(localStorage.send_ok===SEND_HASH){if(!q&&!location.hash)history.replaceState(null,'',location.pathname+'?k='+encodeURIComponent(localStorage.send_key));return sendOnly()}
  expired();
 })();
 addEventListener('hashchange',()=>location.reload());
