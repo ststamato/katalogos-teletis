@@ -312,7 +312,9 @@ function expired(){document.body.className='';app.innerHTML=HEAD('')+`<div class
  <p><a class="btn gold" style="display:inline-block;text-decoration:none" href="tel:2106542000">☎ 210 654 2000</a></p></div>`}
 (async()=>{
  const q=new URLSearchParams(location.search).get('k');
- if(q&&await sha256(q)===OWNER_HASH){localStorage.owner_ok=OWNER_HASH;localStorage.owner_key=q;history.replaceState(null,'',location.pathname+location.hash)}
+ if(q&&await sha256(q)===OWNER_HASH){localStorage.owner_ok=OWNER_HASH;localStorage.owner_key=q}
+ // ο κωδικός μένει στη διεύθυνση, ώστε η «Προσθήκη στην οθόνη αφετηρίας» να τον κρατά
+ if(!q&&!location.hash&&localStorage.owner_ok===OWNER_HASH&&okey())history.replaceState(null,'',location.pathname+'?k='+encodeURIComponent(okey()))
  if(!ON_CF&&location.hostname!=='127.0.0.1'){                       // παλιά διεύθυνση (GitHub): μεταφορά στο Cloudflare
   if(location.hash.startsWith('#d='))return location.replace(CF+'/'+location.hash);
   if(localStorage.owner_ok===OWNER_HASH&&okey()){
