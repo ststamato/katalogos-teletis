@@ -294,10 +294,10 @@ async function client(hash){
    let file=null;try{file=await summaryImage(ks,nm,nt)}catch(e){}
    s.disabled=false;s.textContent='Αποστολή επιλογής';
    try{
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:t});
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
     else if(navigator.share)await navigator.share({text:t});
     else{navigator.clipboard.writeText(t);alert('Η επιλογή αντιγράφηκε:\n\n'+t)}
-   }catch(e){if(e.name!='AbortError'&&navigator.share)navigator.share({text:t}).catch(()=>{})}
+   }catch(e){}
   };
   async function summaryImage(ks,nm,nt){
    const W=1080,P=40,COLS=3,TW=Math.floor((W-2*P-(COLS-1)*20)/COLS),TH=Math.round(TW*1.25);
