@@ -98,7 +98,11 @@ const enc=a=>a.map(n=>n.toString(36)).join('.'), dec=s=>s?s.split('.').map(x=>pa
 const pad=n=>String(n).padStart(2,'0');
 const toast=(t,ms=2500)=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);if(ms)e._t=setTimeout(()=>e.style.display='none',ms)};
 const local={}; // εικόνες που μόλις ανέβηκαν (πριν ενημερωθεί η σελίδα)
-const src=(n,big)=>local[n]?(big?local[n].i:local[n].t):`${big?'i':'t'}/${n}.jpg`;
+const CF='https://katalogos-staurakaki.pages.dev';
+const ON_CF=location.hostname.endsWith('.pages.dev');
+const API=ON_CF?'':CF;
+let KVSET=new Set();
+const src=(n,big)=>local[n]?(big?local[n].i:local[n].t):KVSET.has(n)?`${API}/u/${big?'i':'t'}/${n}`:`${big?'i':'t'}/${n}.jpg`;
 let view=null;
 function closeView(){$('#view').style.display='none'}
 function showView(img,label,btnText,btnCls,onPick){view=onPick;const v=$('#view');v.querySelector('img').src=img;v.querySelector('span').textContent=label;
@@ -107,27 +111,14 @@ $('#pick').onclick=()=>view&&view();
 const defaultCatalog=()=>({v:1,f:[...PRE.f],s:[...PRE.s],w:[...PRE.w],uploads:[],deleted:[],next:GROUPS.reduce((a,g)=>Math.max(a,...g.i),0)+1});
 async function loadPublicCatalog(){try{const r=await fetch('catalog.json?t='+Date.now());if(r.ok)return await r.json()}catch(e){}return defaultCatalog()}
 
-/* ---------- GitHub ---------- */
-const gh={
- tok:()=>localStorage.gh_token,
- async api(path,opt={}){const r=await fetch('https://api.github.com/repos/'+REPO+path,{...opt,headers:{Authorization:'Bearer '+gh.tok(),Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
-  if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,140))}return r.status==204?null:r.json()},
- async catalog(){const r=await gh.api('/contents/catalog.json?ref='+BRANCH).catch(e=>{if(String(e.message).startsWith('404'))return null;throw e});
-  if(!r)return defaultCatalog();return JSON.parse(decodeURIComponent(escape(atob(r.content.replace(/\n/g,'')))))},
- // ένα commit με πολλά αρχεία: files=[{path,b64}|{path,remove:true}]
- async commit(files,msg){
-  const ref=await gh.api('/git/ref/heads/'+BRANCH), head=ref.object.sha;
-  const base=(await gh.api('/git/commits/'+head)).tree.sha;
-  const tree=[];
-  for(const f of files){
-   if(f.remove){tree.push({path:f.path,mode:'100644',type:'blob',sha:null});continue}
-   const b=await gh.api('/git/blobs',{method:'POST',body:JSON.stringify({content:f.b64,encoding:'base64'})});
-   tree.push({path:f.path,mode:'100644',type:'blob',sha:b.sha});
-  }
-  const t=await gh.api('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base,tree})});
-  const c=await gh.api('/git/commits',{method:'POST',body:JSON.stringify({message:msg,tree:t.sha,parents:[head]})});
-  await gh.api('/git/refs/heads/'+BRANCH,{method:'PATCH',body:JSON.stringify({sha:c.sha})});
- }
+/* ---------- Online αποθήκευση (Cloudflare) ---------- */
+const okey=()=>localStorage.owner_key;
+const api={
+ async state(){const r=await fetch(API+'/api/state',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()},
+ async put(path,body){const r=await fetch(API+path,{method:'PUT',headers:{'content-type':'application/json','x-owner-key':okey()||''},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('HTTP '+r.status)},
+ save:cat=>api.put('/api/state',cat),
+ photo:(n,i,t)=>api.put('/api/photo/'+n,{i,t})
 };
 const b64json=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -146,31 +137,17 @@ async function adminGate(){
  document.body.className='adm';
  app.innerHTML=`${HEAD('✎ Επεξεργασία · Φόρτωση…')}`;
  let cat=null, online=false;
- if(gh.tok()){try{cat=await gh.catalog();online=true}catch(e){if(/^40[13]/.test(e.message))localStorage.removeItem('gh_token')}}
- if(!cat){cat=await loadPublicCatalog();const l=localStorage.cat_local;if(l){try{cat=mergeNew(JSON.parse(l),cat)}catch(e){}}}
- else if(localStorage.cat_local){try{cat=JSON.parse(localStorage.cat_local);cat._dirty=true}catch(e){}localStorage.removeItem('cat_local')}
+ const pub=await loadPublicCatalog();
+ const fromDevice=()=>{let c=JSON.parse(JSON.stringify(pub));const l=localStorage.cat_local;if(l){try{c=mergeNew(JSON.parse(l),pub)}catch(e){}}return c};
+ if(okey()){try{const st=await api.state();online=true;
+   if(st)cat=mergeNew(st,pub);else{cat=fromDevice();cat._dirty=true}}catch(e){toast('Χωρίς σύνδεση — οι αλλαγές μένουν σε αυτή τη συσκευή',4000)}}
+ if(!cat)cat=fromDevice();
+ cat.kv=cat.kv||[];KVSET=new Set(cat.kv);
  const old=localStorage.adm_ord_v1;
  if(old&&!localStorage.adm_migrated){localStorage.adm_migrated='1';
   try{const o=JSON.parse(old);K.forEach(k=>cat[k]=o[k].filter(n=>!(cat.deleted||[]).includes(n)));cat._dirty=true}catch(e){}}
  admin(cat,online);
 }
-function tokenSetup(){
- const name=encodeURIComponent('Κατάλογος τελετής');
- app.innerHTML=`${HEAD('✎ Επεξεργασία · Σύνδεση με GitHub (μία φορά)')}<div class="box">
- <p>Μόνο για να <b>ανεβάζετε νέες φωτογραφίες</b> χρειάζεται ένα κλειδί GitHub που επιτρέπει αλλαγές <b>μόνο</b> σε αυτόν τον κατάλογο.</p>
- <ol><li>Πατήστε <a href="https://github.com/settings/personal-access-tokens/new?name=${name}&target_name=ststamato&expires_in=none&contents=write" target="_blank">αυτόν τον σύνδεσμο</a> (συνδεθείτε στο GitHub αν σας ζητηθεί).</li>
- <li>Στο <b>Repository access</b> επιλέξτε <b>Only select repositories</b> → <b>katalogos-teletis</b>.</li>
- <li>Στο <b>Permissions</b> → <b>Contents</b> να είναι <b>Read and write</b>.</li>
- <li>Πατήστε <b>Generate token</b>, αντιγράψτε το κλειδί (ξεκινά με <code>github_pat_</code>) και επικολλήστε το εδώ:</li></ol>
- <input id="tk" placeholder="github_pat_…" autocomplete="off" autocapitalize="off"><button class="btn gold wide" id="ok">Αποθήκευση κλειδιού</button><button class="btn light wide" id="back">Πίσω στον κατάλογο</button></div>`;
- $('#back').onclick=()=>adminGate();
- $('#ok').onclick=async()=>{const v=$('#tk').value.trim();if(!v)return;localStorage.gh_token=v;
-  try{await gh.api('').catch(e=>{throw new Error(String(e.message).startsWith('404')?'δεν έχει πρόσβαση στο katalogos-teletis':e.message)});
-   await gh.api('/git/blobs',{method:'POST',body:JSON.stringify({content:'test',encoding:'utf-8'})}).catch(()=>{throw new Error('χωρίς δικαίωμα εγγραφής (Contents: Read and write)')});
-   toast('Συνδέθηκε ✓');adminGate()}
-  catch(e){localStorage.removeItem('gh_token');alert('Το κλειδί δεν δουλεύει: '+e.message+'\n\nΕλέγξτε ότι επιλέξατε το katalogos-teletis και Contents: Read and write.')}};
-}
-
 /* ---------- ΔΙΑΧΕΙΡΙΣΗ ---------- */
 function admin(cat,online){
  let cur='f', delMode=false, dirty=!!cat._dirty, busy=false; delete cat._dirty;
@@ -187,7 +164,7 @@ function admin(cat,online){
   const gs=(ups.length?[{t:'Νέες φωτογραφίες',i:ups}]:[]).concat(GROUPS.map(g=>({t:g.t,i:g.i.filter(n=>!gone.has(n))}))).filter(g=>g.i.length);
   return gs.map(g=>`<div class="grp"><h2>${g.t}</h2><div class="ag">${g.i.map(n=>`<div class="ac" data-n="${n}"><img loading="lazy" src="${src(n)}"></div>`).join('')}</div></div>`).join('');
  }
- function status(){$('#status').textContent=busy?'Αποθήκευση…':dirty?'Αποθήκευση…':'Αποθηκεύτηκε ✓'}
+ function status(){$('#status').textContent=busy||dirty?'Αποθήκευση…':online?'Αποθηκεύτηκε online ✓':'Αποθηκεύτηκε σε αυτή τη συσκευή'}
  function draw(){document.querySelectorAll('.ac').forEach(c=>{const k=m[c.dataset.n];k?c.dataset.c=k:delete c.dataset.c});
   document.querySelectorAll('.atabs .t button').forEach(b=>{b.classList.toggle('on',b.dataset.k==cur);b.querySelector('span').textContent='('+cat[b.dataset.k].length+')'});
   $('#add').textContent='＋ Προσθήκη σε '+CAT[cur].name;
@@ -210,32 +187,31 @@ function admin(cat,online){
  async function saveNow(extra=[],msg='Ενημέρωση καταλόγου'){
   if(busy){schedule();return}
   if(!dirty&&!extra.length)return;
-  if(!online){localStorage.cat_local=JSON.stringify(cat);pendingDel.length=0;dirty=false;status();return}
+  localStorage.cat_local=JSON.stringify(cat);
+  if(!online){pendingDel.length=0;dirty=false;status();return}
   busy=true;status();
-  const dels=pendingDel.splice(0);
-  try{
-   await gh.commit([...extra,...dels.flatMap(n=>[{path:`i/${n}.jpg`,remove:true},{path:`t/${n}.jpg`,remove:true}]),{path:'catalog.json',b64:b64json(cat)}],msg);
-   dirty=false;
-  }catch(e){pendingDel.unshift(...dels);toast('Δεν αποθηκεύτηκε — θα ξαναδοκιμάσω ('+e.message.slice(0,40)+')',4000);setTimeout(schedule,4000)}
+  try{await api.save(cat);dirty=false;pendingDel.length=0}
+  catch(e){toast('Δεν αποθηκεύτηκε online — θα ξαναδοκιμάσω',3500);setTimeout(schedule,4000)}
   busy=false;status();
  }
  window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
  document.querySelectorAll('.atabs .t button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;draw()});
  $('#delm').onclick=()=>{delMode=!delMode;draw();if(delMode)toast('Πατήστε μια φωτογραφία για οριστική διαγραφή',3500)};
- $('#add').onclick=()=>{if(!online){saveNow();if(confirm('Για να ανεβάσετε νέες φωτογραφίες χρειάζεται μία φορά σύνδεση με GitHub. Συνέχεια;'))tokenSetup();return}$('#file').click()};
+ $('#add').onclick=()=>{if(!online){alert('Για να ανεβάσετε φωτογραφίες ανοίξτε τον προσωπικό σας σύνδεσμο (με το ?k=…).');return}$('#file').click()};
  $('#file').onchange=async e=>{
   const files=[...e.target.files];e.target.value='';if(!files.length)return;
-  const k=cur, out=[];
-  for(let j=0;j<files.length;j++){toast(`Ετοιμασία φωτογραφίας ${j+1}/${files.length}…`,0);
-   try{const big=await resize(files[j],1200,.8),th=await resize(files[j],320,.7);const n=cat.next++;
-    local[n]={i:big.url,t:th.url};out.push({path:`i/${n}.jpg`,b64:big.b64},{path:`t/${n}.jpg`,b64:th.b64});
-    cat.uploads.push(n);cat[k].push(n);m[n]=k}catch(err){toast(err.message,3000)}}
-  if(!out.length)return;
-  toast('Ανέβασμα…',0);dirty=true;bind();
-  clearTimeout(timer);await saveNow(out,`Νέες φωτογραφίες (${out.length/2})`);
-  toast(dirty?'Το ανέβασμα απέτυχε — ξαναδοκιμάζω':`Προστέθηκαν ${out.length/2} στα ${CAT[k].name} ✓ (σε ~1 λεπτό φαίνονται και στους πελάτες)`,4500);
+  const k=cur;let ok=0;
+  for(let j=0;j<files.length;j++){toast(`Ανέβασμα φωτογραφίας ${j+1}/${files.length}…`,0);
+   try{const big=await resize(files[j],1200,.8),th=await resize(files[j],320,.7);
+    const n=Math.max(cat.kvnext||100000,100000);
+    await api.photo(n,big.b64,th.b64);cat.kvnext=n+1;
+    local[n]={i:big.url,t:th.url};cat.kv.push(n);KVSET.add(n);cat.uploads.push(n);cat[k].push(n);m[n]=k;ok++}
+   catch(err){toast('Αποτυχία: '+err.message,3500)}}
+  if(!ok)return;
+  dirty=true;bind();clearTimeout(timer);await saveNow();
+  toast(`Προστέθηκαν ${ok} στα ${CAT[k].name} ✓`,3500);
  };
- const link=only=>location.origin+location.pathname+'#d='+K.map(k=>!only||only==k?enc(cat[k]):'').join('~');
+ const link=only=>CF+'/#d='+K.map(k=>!only||only==k?enc(cat[k]):'').join('~');
  const opts=[...K.map(k=>({k,t:'Μόνο '+CAT[k].name,n:cat[k].length})),{k:null,t:'Όλα μαζί',n:K.reduce((a,k)=>a+cat[k].length,0)}];
  const menu=$('#menu');
  const close=()=>menu.style.display='none';
@@ -256,7 +232,8 @@ function admin(cat,online){
 
 /* ---------- ΠΕΛΑΤΗΣ ---------- */
 async function client(hash){
- const cat=await loadPublicCatalog(), gone=new Set(cat.deleted||[]);
+ let cat=null;try{cat=await api.state()}catch(e){}if(!cat)cat=await loadPublicCatalog();
+ KVSET=new Set(cat.kv||[]);const gone=new Set(cat.deleted||[]);
  const parts=hash.slice(3).split('~'), items={};
  K.forEach((k,j)=>items[k]=dec(parts[j]).filter(n=>!gone.has(n)).map((n,i)=>({code:`${CAT[k].p}-${pad(i+1)}`,n})));
  const key='cl_'+hash.length+'_'+hash.slice(-12);
@@ -268,20 +245,20 @@ async function client(hash){
  let tab=tabs[0];
  function toggle(k,code){const a=st[k],i=a.indexOf(code);if(i>=0)a.splice(i,1);else if(MULTI[k])a.push(code);else st[k]=[code];saveSt()}
  function open(code){const[k,it]=find(code);const on=st[k].includes(code);
-  showView(`i/${it.n}.jpg`,code,on?'Αφαίρεση':'Επιλογή',on?'ghost':'gold',()=>{toggle(k,code);render();closeView()})}
+  showView(src(it.n,1),code,on?'Αφαίρεση':'Επιλογή',on?'ghost':'gold',()=>{toggle(k,code);render();closeView()})}
  window._open=open;window._go=t=>{tab=t;render();scrollTo(0,0)};
  function render(){
   let h=`${HEAD((tabs.length==2?CAT[tabs[0]].name+' · ':'')+'Επιλέξτε με την ησυχία σας')}`;
   if(tab=='sum'){
    h+='<div class="sum">'+K.filter(k=>items[k].length).map(k=>`<h3>${CAT[k].name}</h3>`+(st[k].length?
-    '<div class="row">'+st[k].map(c=>`<figure onclick="_open('${c}')"><img src="t/${find(c)[1].n}.jpg"><figcaption>${c}</figcaption></figure>`).join('')+'</div>'
+    '<div class="row">'+st[k].map(c=>`<figure onclick="_open('${c}')"><img src="${src(find(c)[1].n)}"><figcaption>${c}</figcaption></figure>`).join('')+'</div>'
     :'<div class="none">Δεν έχει γίνει επιλογή</div>')).join('')+
     `<label>Ονοματεπώνυμο</label><input id="nm" value="${(localStorage.cl_nm||'').replace(/"/g,'&quot;')}" oninput="localStorage.cl_nm=this.value">
      <label>Σχόλια (προαιρετικά)</label><textarea rows="3" oninput="localStorage.cl_nt=this.value">${(localStorage.cl_nt||'').replace(/</g,'&lt;')}</textarea>
      <button class="btn gold wide" id="send">Αποστολή επιλογής</button></div>`;
   }else{
    h+=`<div class="intro">${MULTI[tab]?'Μπορείτε να επιλέξετε περισσότερα από ένα.':'Πατήστε μια φωτογραφία για να τη δείτε και να την επιλέξετε.'}</div><div class="grid">`+
-    items[tab].map(it=>`<div class="card ${st[tab].includes(it.code)?'sel':''}" onclick="_open('${it.code}')"><img loading="lazy" src="i/${it.n}.jpg"><div class="code">${it.code}</div></div>`).join('')+'</div>';
+    items[tab].map(it=>`<div class="card ${st[tab].includes(it.code)?'sel':''}" onclick="_open('${it.code}')"><img loading="lazy" src="${src(it.n,1)}"><div class="code">${it.code}</div></div>`).join('')+'</div>';
   }
   h+='<nav>'+tabs.map(k=>{const n=k=='sum'?0:st[k].length;
    return `<button class="${tab==k?'on':''}" onclick="_go('${k}')"><b>${k=='sum'?'✓':CAT[k].ic}</b>${k=='sum'?'Η επιλογή μου':CAT[k].name}${n?`<i>${n}</i>`:''}</button>`}).join('')+'</nav>';
@@ -303,7 +280,7 @@ async function client(hash){
   async function summaryImage(ks,nm,nt){
    const W=1080,P=40,COLS=3,TW=Math.floor((W-2*P-(COLS-1)*20)/COLS),TH=Math.round(TW*1.25);
    const load=u=>new Promise((r,j)=>{const im=new Image();im.onload=()=>r(im);im.onerror=j;im.src=u});
-   const secs=[];for(const k of ks)if(st[k].length)secs.push({k,ims:await Promise.all(st[k].map(c=>load(`i/${find(c)[1].n}.jpg`).then(im=>({c,im}))))});
+   const secs=[];for(const k of ks)if(st[k].length)secs.push({k,ims:await Promise.all(st[k].map(c=>load(src(find(c)[1].n,1)).then(im=>({c,im}))))});
    const lines=nt?wrap(nt,60):[];
    let H=P+210+(nm?50:0);secs.forEach(x=>H+=70+Math.ceil(x.ims.length/COLS)*(TH+70));H+=lines.length?60+lines.length*38:0;H+=P+30;
    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
@@ -333,7 +310,16 @@ function expired(){document.body.className='';app.innerHTML=HEAD('')+`<div class
  <p><a class="btn gold" style="display:inline-block;text-decoration:none" href="tel:2106542000">☎ 210 654 2000</a></p></div>`}
 (async()=>{
  const q=new URLSearchParams(location.search).get('k');
- if(q&&await sha256(q)===OWNER_HASH){localStorage.owner_ok=OWNER_HASH;history.replaceState(null,'',location.pathname+location.hash)}
+ if(q&&await sha256(q)===OWNER_HASH){localStorage.owner_ok=OWNER_HASH;localStorage.owner_key=q;history.replaceState(null,'',location.pathname+location.hash)}
+ if(!ON_CF&&location.hostname!=='127.0.0.1'){                       // παλιά διεύθυνση (GitHub): μεταφορά στο Cloudflare
+  if(location.hash.startsWith('#d='))return location.replace(CF+'/'+location.hash);
+  if(localStorage.owner_ok===OWNER_HASH&&okey()){
+   app.innerHTML=HEAD('Μεταφορά στη νέα διεύθυνση…');
+   try{const st=await api.state();if(!st){const pub=await loadPublicCatalog();let c=pub;const l=localStorage.cat_local;if(l){try{c=mergeNew(JSON.parse(l),pub)}catch(e){}}
+     const old=localStorage.adm_ord_v1;if(old&&!localStorage.adm_migrated){try{const o=JSON.parse(old);K.forEach(k=>c[k]=o[k].filter(n=>!(c.deleted||[]).includes(n)))}catch(e){}}
+     await api.save(c)}}catch(e){}
+   return location.replace(CF+'/?k='+encodeURIComponent(okey()))}
+ }
  const h=location.hash;
  if(h.startsWith('#d='))return client(h);          // ισχύοντες σύνδεσμοι πελατών
  if(h.startsWith('#c='))return expired();          // παλιοί σύνδεσμοι: έληξαν
