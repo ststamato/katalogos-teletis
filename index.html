@@ -285,11 +285,44 @@ async function client(hash){
   h+='<nav>'+tabs.map(k=>{const n=k=='sum'?0:st[k].length;
    return `<button class="${tab==k?'on':''}" onclick="_go('${k}')"><b>${k=='sum'?'✓':CAT[k].ic}</b>${k=='sum'?'Η επιλογή μου':CAT[k].name}${n?`<i>${n}</i>`:''}</button>`}).join('')+'</nav>';
   app.innerHTML=h;
-  const s=$('#send');if(s)s.onclick=()=>{
-   const t=['Επιλογή τελετής (Γραφείο Τελετών Σταυρακάκη)'+(localStorage.cl_nm?' — '+localStorage.cl_nm:''),
-    ...K.filter(k=>items[k].length).map(k=>`${CAT[k].name}: ${st[k].join(', ')||'—'}`),
-    localStorage.cl_nt?'Σχόλια: '+localStorage.cl_nt:''].filter(Boolean).join('\n');
-   if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard.writeText(t);alert('Η επιλογή αντιγράφηκε:\n\n'+t)}};
+  const s=$('#send');if(s)s.onclick=async()=>{
+   const nm=localStorage.cl_nm||'', nt=localStorage.cl_nt||'', ks=K.filter(k=>items[k].length);
+   if(!ks.some(k=>st[k].length)){alert('Δεν έχετε επιλέξει ακόμα κάτι.');return}
+   const t=['Επιλογή τελετής (Γραφείο Τελετών Σταυρακάκη)'+(nm?' — '+nm:''),
+    ...ks.map(k=>`${CAT[k].name}: ${st[k].join(', ')||'—'}`),nt?'Σχόλια: '+nt:''].filter(Boolean).join('\n');
+   s.disabled=true;s.textContent='Ετοιμασία…';
+   let file=null;try{file=await summaryImage(ks,nm,nt)}catch(e){}
+   s.disabled=false;s.textContent='Αποστολή επιλογής';
+   try{
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:t});
+    else if(navigator.share)await navigator.share({text:t});
+    else{navigator.clipboard.writeText(t);alert('Η επιλογή αντιγράφηκε:\n\n'+t)}
+   }catch(e){if(e.name!='AbortError'&&navigator.share)navigator.share({text:t}).catch(()=>{})}
+  };
+  async function summaryImage(ks,nm,nt){
+   const W=1080,P=40,COLS=3,TW=Math.floor((W-2*P-(COLS-1)*20)/COLS),TH=Math.round(TW*1.25);
+   const load=u=>new Promise((r,j)=>{const im=new Image();im.onload=()=>r(im);im.onerror=j;im.src=u});
+   const secs=[];for(const k of ks)if(st[k].length)secs.push({k,ims:await Promise.all(st[k].map(c=>load(`i/${find(c)[1].n}.jpg`).then(im=>({c,im}))))});
+   const lines=nt?wrap(nt,60):[];
+   let H=P+210+(nm?50:0);secs.forEach(x=>H+=70+Math.ceil(x.ims.length/COLS)*(TH+70));H+=lines.length?60+lines.length*38:0;H+=P+30;
+   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+   g.fillStyle='#f6f3ee';g.fillRect(0,0,W,H);g.fillStyle='#1c2530';g.fillRect(0,0,W,190);
+   g.textAlign='center';g.fillStyle='#b8924a';g.font='600 24px -apple-system,sans-serif';g.fillText('ΓΡΑΦΕΙΟ ΤΕΛΕΤΩΝ',W/2,55);
+   g.fillStyle='#fff';g.font='40px Georgia,serif';g.fillText('Χ. Σταυρακάκη – Δ. Τσενεμπής',W/2,105);
+   g.fillStyle='#b8924a';g.font='30px Georgia,serif';g.fillText('Επιλογή τελετής',W/2,155);
+   let y=190+P;g.textAlign='left';g.fillStyle='#1c2530';
+   if(nm){g.font='bold 34px -apple-system,sans-serif';g.fillText(nm,P,y+20);y+=50}
+   g.font='24px -apple-system,sans-serif';g.fillStyle='#7b766e';g.fillText(new Date().toLocaleString('el-GR'),P,y+10);y+=30;
+   for(const x of secs){y+=55;g.fillStyle='#1c2530';g.font='34px Georgia,serif';g.fillText(CAT[x.k].name+' ('+x.ims.length+')',P,y);y+=15;
+    x.ims.forEach(({c,im},i)=>{const cx=P+(i%COLS)*(TW+20),cy=y+Math.floor(i/COLS)*(TH+70);
+     const r=Math.max(TW/im.width,TH/im.height),sw=TW/r,sh=TH/r;g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,cx,cy,TW,TH);
+     g.fillStyle='#b8924a';g.fillRect(cx,cy+TH,TW,54);g.fillStyle='#fff';g.font='bold 34px -apple-system,sans-serif';g.textAlign='center';g.fillText(c,cx+TW/2,cy+TH+39);g.textAlign='left'});
+    y+=Math.ceil(x.ims.length/COLS)*(TH+70)}
+   if(lines.length){y+=50;g.fillStyle='#1c2530';g.font='bold 28px -apple-system,sans-serif';g.fillText('Σχόλια:',P,y);g.font='28px -apple-system,sans-serif';lines.forEach(l=>{y+=38;g.fillText(l,P,y)})}
+   const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));
+   return new File([blob],'epilogi-teletis.jpg',{type:'image/jpeg'});
+  }
+  function wrap(t,n){const out=[];t.split('\n').forEach(p=>{let l='';p.split(' ').forEach(w=>{if((l+' '+w).trim().length>n){out.push(l);l=w}else l=(l+' '+w).trim()});out.push(l)});return out}
  }
  render();
 }
