@@ -89,6 +89,7 @@ const HEAD=(sub,extra='')=>`<header><div class="brand">ΓΡΑΦΕΙΟ ΤΕΛΕΤ
  <div class="info">Λ. Μεσογείων 325, Χολαργός<br>
  ☎ <a href="tel:2106542000">210 654 2000</a> · 24ωρο <a href="tel:6987171717">6987 171717</a><br><a href="mailto:info@staurakaki.gr">info@staurakaki.gr</a></div>${extra}</header>`;
 const REPO="ststamato/katalogos-teletis", BRANCH="main";
+const OWNER_HASH="f5667a5004e532342668d2155abbf7726ae3610bfa9590952cc8c53144ff5835";
 const PIN_HASH="c7ad43af1258979d8cdd04bf6aa900a38d05295517e17d6b2f71709a5dce2a8a";
 const CAT={f:{name:"Φέρετρα",one:"Φέρετρο",p:"Φ",ic:"⚱︎"},s:{name:"Στολισμός",one:"Στολισμός",p:"Σ",ic:"✿"},w:{name:"Στεφάνια",one:"Στεφάνι",p:"ΣΤ",ic:"❀"}};
 const K=["f","s","w"], MULTI={w:true};
@@ -234,7 +235,7 @@ function admin(cat,online){
   clearTimeout(timer);await saveNow(out,`Νέες φωτογραφίες (${out.length/2})`);
   toast(dirty?'Το ανέβασμα απέτυχε — ξαναδοκιμάζω':`Προστέθηκαν ${out.length/2} στα ${CAT[k].name} ✓ (σε ~1 λεπτό φαίνονται και στους πελάτες)`,4500);
  };
- const link=only=>location.origin+location.pathname+'#c='+K.map(k=>!only||only==k?enc(cat[k]):'').join('~');
+ const link=only=>location.origin+location.pathname+'#d='+K.map(k=>!only||only==k?enc(cat[k]):'').join('~');
  const opts=[...K.map(k=>({k,t:'Μόνο '+CAT[k].name,n:cat[k].length})),{k:null,t:'Όλα μαζί',n:K.reduce((a,k)=>a+cat[k].length,0)}];
  const menu=$('#menu');
  const close=()=>menu.style.display='none';
@@ -326,7 +327,19 @@ async function client(hash){
  }
  render();
 }
-location.hash.startsWith('#c=')?client(location.hash):adminGate();
+function expired(){document.body.className='';app.innerHTML=HEAD('')+`<div class="box" style="text-align:center;padding-top:50px">
+ <div style="font-size:46px">⏳</div><h2 style="font-family:Georgia,serif;font-weight:400">Όριο χρήσης έληξε</h2>
+ <p style="color:var(--muted)">Η πρόσβαση σε αυτόν τον κατάλογο έχει λήξει.<br>Για νέο κατάλογο επικοινωνήστε με το γραφείο μας.</p>
+ <p><a class="btn gold" style="display:inline-block;text-decoration:none" href="tel:2106542000">☎ 210 654 2000</a></p></div>`}
+(async()=>{
+ const q=new URLSearchParams(location.search).get('k');
+ if(q&&await sha256(q)===OWNER_HASH){localStorage.owner_ok=OWNER_HASH;history.replaceState(null,'',location.pathname+location.hash)}
+ const h=location.hash;
+ if(h.startsWith('#d='))return client(h);          // ισχύοντες σύνδεσμοι πελατών
+ if(h.startsWith('#c='))return expired();          // παλιοί σύνδεσμοι: έληξαν
+ if(localStorage.owner_ok===OWNER_HASH)return adminGate();
+ expired();
+})();
 addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
