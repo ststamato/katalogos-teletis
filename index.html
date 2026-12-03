@@ -151,7 +151,7 @@ async function adminGate(){
  const pub=await loadPublicCatalog();
  const fromDevice=()=>{let c=JSON.parse(JSON.stringify(pub));const l=localStorage.cat_local;if(l){try{c=mergeNew(JSON.parse(l),pub)}catch(e){}}return c};
  if(okey()){try{const st=await api.state();online=true;
-   const mine=(localStorage.cat_local||localStorage.adm_ord_v1)&&!localStorage.cf_seeded;
+   const mine=(localStorage.cat_local||localStorage.adm_ord_v1)&&!localStorage.cf_seeded&&!(st&&st.v>=2);
    if(st&&!mine)cat=mergeNew(st,pub);else{cat=fromDevice();if(st){cat.kv=st.kv||[];cat.kvnext=st.kvnext;cat.uploads=[...new Set([...(cat.uploads||[]),...(st.kv||[])])]}cat._dirty=true}
    localStorage.cf_seeded='1'}catch(e){toast('Χωρίς σύνδεση — οι αλλαγές μένουν σε αυτή τη συσκευή',4000)}}
  if(!cat)cat=fromDevice();
@@ -337,7 +337,7 @@ function expired(){document.body.className='';app.innerHTML=HEAD('')+`<div class
   if(location.hash.startsWith('#d=')||location.hash.startsWith('#e='))return location.replace(CF+'/'+location.hash);
   if(localStorage.owner_ok===OWNER_HASH&&okey()){
    app.innerHTML=HEAD('Μεταφορά στη νέα διεύθυνση…');
-   try{const st=await api.state();if(!localStorage.cf_seeded){const pub=await loadPublicCatalog();let c=pub;const l=localStorage.cat_local;if(l){try{c=mergeNew(JSON.parse(l),pub)}catch(e){}}
+   try{const st=await api.state();if(!localStorage.cf_seeded&&!(st&&st.v>=2)){const pub=await loadPublicCatalog();let c=pub;const l=localStorage.cat_local;if(l){try{c=mergeNew(JSON.parse(l),pub)}catch(e){}}
      const old=localStorage.adm_ord_v1;if(old&&!localStorage.adm_migrated){try{const o=JSON.parse(old);K.forEach(k=>c[k]=o[k].filter(n=>!(c.deleted||[]).includes(n)))}catch(e){}}
      if(st){c.kv=st.kv||[];c.kvnext=st.kvnext}await api.save(c);localStorage.cf_seeded='1'}}catch(e){}
    return location.replace(CF+'/?k='+encodeURIComponent(okey()))}
