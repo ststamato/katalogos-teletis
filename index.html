@@ -51,6 +51,11 @@ input,textarea{width:100%;font:16px -apple-system,sans-serif;padding:12px;border
 .box a{color:var(--gold);font-weight:600}
 .dots{display:flex;gap:14px;justify-content:center;margin:10px 0 22px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.dots i.on{background:var(--ink)}
 .pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}.pad button{height:76px;border-radius:50%;border:0;background:#fff;font-size:28px;box-shadow:0 1px 4px #0002;color:var(--ink)}.pad button:active{background:#e9e4da}.pad button[disabled]{visibility:hidden}
+#menu{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:15}
+.sheet{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 10px;font-family:Georgia,serif;font-weight:400;text-align:center}
+.opt{display:flex;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.opt div{flex:1}.opt small{display:block;color:var(--muted);font-size:12px}.opt .btn{padding:10px 12px;font-size:14px}
 /* admin */
 
 .atabs{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 12px 8px;box-shadow:0 2px 6px #0001}
@@ -175,7 +180,7 @@ function admin(cat,online){
  <div class="tools"><button class="btn light" id="add">＋ Προσθήκη</button><button class="btn light" id="delm">🗑 Διαγραφή</button><span id="status"></span></div></div>
  <input type="file" id="file" accept="image/*" multiple hidden>
  <div id="groups"></div>
- <div class="abar"><button class="btn ghost" id="prev">Προεπισκόπηση</button><button class="btn gold" id="share">Αποστολή σε πελάτη</button></div>`;
+ <div class="abar"><button class="btn gold" id="share">Κατάλογοι για πελάτη</button></div><div id="menu"></div>`;
  function groupsHtml(){
   const ups=cat.uploads.filter(n=>!gone.has(n)).reverse();
   const gs=(ups.length?[{t:'Νέες φωτογραφίες',i:ups}]:[]).concat(GROUPS.map(g=>({t:g.t,i:g.i.filter(n=>!gone.has(n))}))).filter(g=>g.i.length);
@@ -229,11 +234,21 @@ function admin(cat,online){
   clearTimeout(timer);await saveNow(out,`Νέες φωτογραφίες (${out.length/2})`);
   toast(dirty?'Το ανέβασμα απέτυχε — ξαναδοκιμάζω':`Προστέθηκαν ${out.length/2} στα ${CAT[k].name} ✓ (σε ~1 λεπτό φαίνονται και στους πελάτες)`,4500);
  };
- const link=()=>location.origin+location.pathname+'#c='+K.map(k=>enc(cat[k])).join('~');
- $('#prev').onclick=()=>window.open(link(),'_blank');
- $('#share').onclick=async()=>{if(dirty||busy){toast('Αποθήκευση…',0);clearTimeout(timer);await saveNow()}
-  const u=link();if(navigator.share)navigator.share({title:'Γραφείο Τελετών Σταυρακάκη – Κατάλογος',url:u}).catch(()=>{});
-  else{navigator.clipboard.writeText(u);toast('Ο σύνδεσμος αντιγράφηκε')}};
+ const link=only=>location.origin+location.pathname+'#c='+K.map(k=>!only||only==k?enc(cat[k]):'').join('~');
+ const opts=[...K.map(k=>({k,t:'Μόνο '+CAT[k].name,n:cat[k].length})),{k:null,t:'Όλα μαζί',n:K.reduce((a,k)=>a+cat[k].length,0)}];
+ const menu=$('#menu');
+ const close=()=>menu.style.display='none';
+ menu.onclick=e=>{if(e.target==menu)close()};
+ $('#share').onclick=async()=>{if(dirty||busy){clearTimeout(timer);await saveNow()}
+  menu.innerHTML=`<div class="sheet"><h3>Κατάλογοι για πελάτη</h3>`+opts.map((o,i)=>`<div class="opt"><div><b>${o.t}</b><small>${o.n} φωτογραφίες</small></div>
+   <button class="btn light" data-v="${i}">Προβολή</button><button class="btn gold" data-s="${i}">Αποστολή</button></div>`).join('')+
+   `<button class="btn light wide" id="mclose">Κλείσιμο</button></div>`;
+  menu.style.display='flex';$('#mclose').onclick=close;
+  menu.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>window.open(link(opts[+b.dataset.v].k),'_blank'));
+  menu.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.s],u=link(o.k),
+    t='Γραφείο Τελετών Σταυρακάκη – Κατάλογος '+(o.k?CAT[o.k].name:'επιλογών');
+   if(navigator.share)navigator.share({title:t,url:u}).catch(()=>{});else{navigator.clipboard.writeText(u);toast('Ο σύνδεσμος αντιγράφηκε')}});
+ };
  bind();
  if(dirty)schedule();
 }
@@ -255,7 +270,7 @@ async function client(hash){
   showView(`i/${it.n}.jpg`,code,on?'Αφαίρεση':'Επιλογή',on?'ghost':'gold',()=>{toggle(k,code);render();closeView()})}
  window._open=open;window._go=t=>{tab=t;render();scrollTo(0,0)};
  function render(){
-  let h=`${HEAD('Επιλέξτε με την ησυχία σας')}`;
+  let h=`${HEAD((tabs.length==2?CAT[tabs[0]].name+' · ':'')+'Επιλέξτε με την ησυχία σας')}`;
   if(tab=='sum'){
    h+='<div class="sum">'+K.filter(k=>items[k].length).map(k=>`<h3>${CAT[k].name}</h3>`+(st[k].length?
     '<div class="row">'+st[k].map(c=>`<figure onclick="_open('${c}')"><img src="t/${find(c)[1].n}.jpg"><figcaption>${c}</figcaption></figure>`).join('')+'</div>'
