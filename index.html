@@ -126,12 +126,17 @@ function resize(file,max,q){return new Promise((res,rej)=>{const u=URL.createObj
  im.onerror=()=>rej(new Error('Δεν διαβάστηκε η εικόνα'));im.src=u})}
 
 /* ---------- ΕΙΣΟΔΟΣ ΔΙΑΧΕΙΡΙΣΤΗ ---------- */
+// προσθέτει στις τοπικές επιλογές τις φωτογραφίες που μπήκαν στον κατάλογο από αλλού
+function mergeNew(loc,pub){const known=new Set(loc.uploads||[]);
+ const fresh=(pub.uploads||[]).filter(n=>!known.has(n));
+ K.forEach(k=>{const add=pub[k].filter(n=>fresh.includes(n));loc[k]=add.concat(loc[k])});
+ loc.uploads=(loc.uploads||[]).concat(fresh);loc.next=Math.max(loc.next||0,pub.next||0);return loc}
 async function adminGate(){
  document.body.className='adm';
  app.innerHTML=`<header><h1>Ο κατάλογός μου</h1><p>Φόρτωση…</p></header>`;
  let cat=null, online=false;
  if(gh.tok()){try{cat=await gh.catalog();online=true}catch(e){if(/^40[13]/.test(e.message))localStorage.removeItem('gh_token')}}
- if(!cat){cat=await loadPublicCatalog();const l=localStorage.cat_local;if(l){try{cat=JSON.parse(l)}catch(e){}}}
+ if(!cat){cat=await loadPublicCatalog();const l=localStorage.cat_local;if(l){try{cat=mergeNew(JSON.parse(l),cat)}catch(e){}}}
  else if(localStorage.cat_local){try{cat=JSON.parse(localStorage.cat_local);cat._dirty=true}catch(e){}localStorage.removeItem('cat_local')}
  const old=localStorage.adm_ord_v1;
  if(old&&!localStorage.adm_migrated){localStorage.adm_migrated='1';
