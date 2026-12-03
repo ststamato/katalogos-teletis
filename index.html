@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Κατάλογος επιλογών · Γραφείο Τελετών Σταυρακάκη</title>
 <style>
-:root{--bg:#f6f3ee;--ink:#1c2530;--gold:#b8924a;--muted:#7b766e;--f:#7a4a24;--s:#2f6b4f;--w:#8a3b6b;--red:#a33}
+:root{--bg:#f6f3ee;--ink:#1c2530;--gold:#b8924a;--muted:#7b766e;--f:#7a4a24;--c:#9a6a2f;--s:#2f6b4f;--x:#3b5a8a;--w:#8a3b6b;--red:#a33}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 header{background:var(--ink);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 16px;text-align:center}
@@ -27,7 +27,7 @@ header .info a{color:#fff;text-decoration:none;border-bottom:1px dotted #fff8}
 .card.sel .code::after{content:"✓";background:var(--gold);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:13px}
 .empty{padding:60px 30px;text-align:center;color:var(--muted)}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #0001;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;border:0;background:none;padding:10px 2px 12px;font-size:12px;color:var(--muted);position:relative}
+nav button{flex:1;border:0;background:none;padding:10px 1px 12px;font-size:11px;color:var(--muted);position:relative}
 nav button b{display:block;font-size:20px;margin-bottom:2px;font-weight:400}
 nav button.on{color:var(--ink);font-weight:600}
 nav button i{position:absolute;top:6px;right:calc(50% - 24px);background:var(--gold);color:#fff;font-style:normal;font-size:10px;border-radius:9px;padding:1px 5px}
@@ -58,7 +58,7 @@ input,textarea{width:100%;font:16px -apple-system,sans-serif;padding:12px;border
 .opt div{flex:1}.opt small{display:block;color:var(--muted);font-size:12px}.opt .btn{padding:10px 12px;font-size:14px}
 .sendrow{margin-bottom:14px}.btn.big{width:100%;padding:18px 14px;font-size:20px;color:#fff;border-radius:14px;display:block}
 .btn.big small{display:block;font-size:13px;font-weight:400;opacity:.85;margin-top:3px}
-.btn.big.f{background:var(--f)}.btn.big.s{background:var(--s)}.btn.big.w{background:var(--w)}.btn.big.all{background:var(--gold)}
+.btn.big.f{background:var(--f)}.btn.big.c{background:var(--c)}.btn.big.s{background:var(--s)}.btn.big.x{background:var(--x)}.btn.big.w{background:var(--w)}.btn.big.all{background:var(--gold)}
 .peek{border:0;background:none;color:var(--muted);font-size:14px;padding:8px;width:100%}
 /* admin */
 
@@ -66,7 +66,8 @@ input,textarea{width:100%;font:16px -apple-system,sans-serif;padding:12px;border
 .atabs .t{display:flex;gap:6px}
 .atabs .t button{flex:1;border:2px solid transparent;border-radius:10px;padding:10px 4px;color:#fff;font-size:14px;font-weight:600;opacity:.5}
 .atabs .t button.on{opacity:1;border-color:var(--ink)}
-.atabs .f{background:var(--f)}.atabs .s{background:var(--s)}.atabs .w{background:var(--w)}
+.atabs .f{background:var(--f)}.atabs .c{background:var(--c)}.atabs .s{background:var(--s)}.atabs .x{background:var(--x)}.atabs .w{background:var(--w)}
+.atabs .t{flex-wrap:wrap}.atabs .t button{flex:1 1 30%;font-size:13px;padding:9px 4px}
 .atabs .tools{display:flex;gap:6px;margin-top:8px;align-items:center}
 .atabs .tools .btn{padding:9px 10px;font-size:13px}
 #status{font-size:12px;color:var(--muted);flex:1;text-align:right}
@@ -75,7 +76,7 @@ input,textarea{width:100%;font:16px -apple-system,sans-serif;padding:12px;border
 .ac{position:relative}.ac img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;background:#e3ddd2;-webkit-touch-callout:none;user-select:none}
 .ac[data-c] img{outline:4px solid var(--k);outline-offset:-4px}
 .ac[data-c]::after{content:var(--l);position:absolute;left:4px;top:4px;background:var(--k);color:#fff;font-size:10px;padding:2px 5px;border-radius:4px}
-.ac[data-c=f]{--k:var(--f);--l:"Φέρετρο"}.ac[data-c=s]{--k:var(--s);--l:"Στολισμός"}.ac[data-c=w]{--k:var(--w);--l:"Στεφάνι"}
+.ac[data-c=f]{--k:var(--f);--l:"Φέρετρο"}.ac[data-c=c]{--k:var(--c);--l:"Διακόσμηση"}.ac[data-c=s]{--k:var(--s);--l:"Ναός"}.ac[data-c=x]{--k:var(--x);--l:"Σταυρός/Καρδιά"}.ac[data-c=w]{--k:var(--w);--l:"Στεφάνι"}
 .del .ac img{opacity:.85}.del .ac::before{content:"✕";position:absolute;right:4px;top:4px;background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px;z-index:1}
 .abar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #0001;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}
 .abar .btn{flex:1;padding:14px 6px}
@@ -96,8 +97,13 @@ const REPO="ststamato/katalogos-teletis", BRANCH="main";
 const OWNER_HASH="f5667a5004e532342668d2155abbf7726ae3610bfa9590952cc8c53144ff5835";
 const SEND_HASH="478903bb4f65b2b97d64b6812a590fdefd919fe33cab92a2b80368a2a2e6619e"; // σύνδεσμος μόνο για αποστολή
 const PIN_HASH="c7ad43af1258979d8cdd04bf6aa900a38d05295517e17d6b2f71709a5dce2a8a";
-const CAT={f:{name:"Φέρετρα",one:"Φέρετρο",p:"Φ",ic:"⚱︎"},s:{name:"Στολισμός",one:"Στολισμός",p:"Σ",ic:"✿"},w:{name:"Στεφάνια",one:"Στεφάνι",p:"ΣΤ",ic:"❀"}};
-const K=["f","s","w"], MULTI={w:true};
+const CAT={f:{name:"Φέρετρα",short:"Φέρετρα",one:"Φέρετρο",p:"Φ",ic:"⚱︎"},
+ c:{name:"Διακόσμηση φερέτρου",short:"Διακόσμηση",one:"Διακόσμηση",p:"ΔΦ",ic:"❦"},
+ s:{name:"Στολισμός ναού",short:"Ναός",one:"Ναός",p:"ΣΝ",ic:"⛪︎"},
+ x:{name:"Σταυρός · Καρδιά · Κορωνάκι",short:"Σταυρός",one:"Σταυρός/Καρδιά",p:"ΣΚ",ic:"✝"},
+ w:{name:"Στεφάνια",short:"Στεφάνια",one:"Στεφάνι",p:"ΣΤ",ic:"❀"}};
+const K=["f","c","s","x","w"], MULTI={w:true,x:true};
+const norm=c=>{K.forEach(k=>c[k]=c[k]||[]);return c};
 const $=s=>document.querySelector(s), app=$('#app');
 const enc=a=>a.map(n=>n.toString(36)).join('.'), dec=s=>s?s.split('.').map(x=>parseInt(x,36)).filter(n=>!isNaN(n)):[];
 const pad=n=>String(n).padStart(2,'0');
@@ -113,8 +119,8 @@ function closeView(){$('#view').style.display='none'}
 function showView(img,label,btnText,btnCls,onPick){view=onPick;const v=$('#view');v.querySelector('img').src=img;v.querySelector('span').textContent=label;
  const b=$('#pick');b.style.display=onPick?'':'none';b.textContent=btnText||'';b.className='btn '+(btnCls||'');v.style.display='flex'}
 $('#pick').onclick=()=>view&&view();
-const defaultCatalog=()=>({v:1,f:[...PRE.f],s:[...PRE.s],w:[...PRE.w],uploads:[],deleted:[],next:GROUPS.reduce((a,g)=>Math.max(a,...g.i),0)+1});
-async function loadPublicCatalog(){try{const r=await fetch('catalog.json?t='+Date.now());if(r.ok)return await r.json()}catch(e){}return defaultCatalog()}
+const defaultCatalog=()=>({v:1,f:[...PRE.f],c:[],s:[...PRE.s],x:[],w:[...PRE.w],uploads:[],deleted:[],next:GROUPS.reduce((a,g)=>Math.max(a,...g.i),0)+1});
+async function loadPublicCatalog(){try{const r=await fetch('catalog.json?t='+Date.now());if(r.ok)return norm(await r.json())}catch(e){}return defaultCatalog()}
 
 /* ---------- Online αποθήκευση (Cloudflare) ---------- */
 const okey=()=>localStorage.owner_key;
@@ -134,7 +140,7 @@ function resize(file,max,q){return new Promise((res,rej)=>{const u=URL.createObj
 
 /* ---------- ΕΙΣΟΔΟΣ ΔΙΑΧΕΙΡΙΣΤΗ ---------- */
 // προσθέτει στις τοπικές επιλογές τις φωτογραφίες που μπήκαν στον κατάλογο από αλλού
-function mergeNew(loc,pub){const known=new Set(loc.uploads||[]);
+function mergeNew(loc,pub){norm(loc);norm(pub);const known=new Set(loc.uploads||[]);
  const fresh=(pub.uploads||[]).filter(n=>!known.has(n));
  K.forEach(k=>{const add=pub[k].filter(n=>fresh.includes(n));loc[k]=add.concat(loc[k])});
  loc.uploads=(loc.uploads||[]).concat(fresh);loc.next=Math.max(loc.next||0,pub.next||0);return loc}
@@ -149,14 +155,14 @@ async function adminGate(){
    if(st&&!mine)cat=mergeNew(st,pub);else{cat=fromDevice();if(st){cat.kv=st.kv||[];cat.kvnext=st.kvnext;cat.uploads=[...new Set([...(cat.uploads||[]),...(st.kv||[])])]}cat._dirty=true}
    localStorage.cf_seeded='1'}catch(e){toast('Χωρίς σύνδεση — οι αλλαγές μένουν σε αυτή τη συσκευή',4000)}}
  if(!cat)cat=fromDevice();
- cat.kv=cat.kv||[];KVSET=new Set(cat.kv);
+ norm(cat);cat.kv=cat.kv||[];KVSET=new Set(cat.kv);
  const old=localStorage.adm_ord_v1;
  if(old&&!localStorage.adm_migrated){localStorage.adm_migrated='1';
   try{const o=JSON.parse(old);K.forEach(k=>cat[k]=o[k].filter(n=>!(cat.deleted||[]).includes(n)));cat._dirty=true}catch(e){}}
  admin(cat,online);
 }
 /* ---------- ΑΠΟΣΤΟΛΗ ΚΑΤΑΛΟΓΩΝ ---------- */
-const catLink=(cat,only)=>CF+'/#d='+K.map(k=>!only||only==k?enc(cat[k]):'').join('~');
+const catLink=(cat,only)=>CF+'/#e='+K.map(k=>!only||only==k?enc(cat[k]):'').join('~');
 function shareCat(cat,only){const u=catLink(cat,only),t='Γραφείο Τελετών Σταυρακάκη – Κατάλογος '+(only?CAT[only].name:'επιλογών');
  if(navigator.share)navigator.share({title:t,url:u}).catch(()=>{});else{navigator.clipboard.writeText(u);toast('Ο σύνδεσμος αντιγράφηκε')}}
 function sendButtons(cat){return [...K,null].map(k=>{const n=k?cat[k].length:K.reduce((a,x)=>a+cat[x].length,0);
@@ -166,7 +172,7 @@ function bindSend(root,cat){root.querySelectorAll('[data-send]').forEach(b=>b.on
  root.querySelectorAll('[data-peek]').forEach(b=>b.onclick=()=>window.open(catLink(cat,b.dataset.peek||null),'_blank'))}
 async function sendOnly(){
  document.body.className='';app.innerHTML=HEAD('Φόρτωση…');
- let cat=null;try{cat=await api.state()}catch(e){}if(!cat)cat=await loadPublicCatalog();KVSET=new Set(cat.kv||[]);
+ let cat=null;try{cat=await api.state()}catch(e){}if(!cat)cat=await loadPublicCatalog();norm(cat);KVSET=new Set(cat.kv||[]);
  app.innerHTML=HEAD('Αποστολή καταλόγου σε πελάτη')+`<div class="box"><p style="text-align:center;font-size:17px">Πατήστε τι θέλετε να στείλετε και διαλέξτε <b>WhatsApp</b>, <b>Viber</b> ή <b>Μηνύματα</b>.</p>${sendButtons(cat)}</div>`;
  bindSend(app,cat);
 }
@@ -177,7 +183,7 @@ function admin(cat,online){
  const m={};K.forEach(k=>cat[k].forEach(n=>m[n]=k));
  const gone=new Set(cat.deleted);
  app.innerHTML=`${HEAD('✎ Επεξεργασία · Πατήστε για να βάλετε/βγάλετε · Κρατήστε πατημένο για μεγέθυνση')}
- <div class="atabs"><div class="t">${K.map(k=>`<button class="${k}" data-k="${k}">${CAT[k].name} <span></span></button>`).join('')}</div>
+ <div class="atabs"><div class="t">${K.map(k=>`<button class="${k}" data-k="${k}">${CAT[k].short} <span></span></button>`).join('')}</div>
  <div class="tools"><button class="btn light" id="add">＋ Προσθήκη</button><button class="btn light" id="delm">🗑 Διαγραφή</button><span id="status"></span></div></div>
  <input type="file" id="file" accept="image/*" multiple hidden>
  <div id="groups"></div>
@@ -245,12 +251,12 @@ function admin(cat,online){
 
 /* ---------- ΠΕΛΑΤΗΣ ---------- */
 async function client(hash){
- let cat=null;try{cat=await api.state()}catch(e){}if(!cat)cat=await loadPublicCatalog();
+ let cat=null;try{cat=await api.state()}catch(e){}if(!cat)cat=await loadPublicCatalog();norm(cat);
  KVSET=new Set(cat.kv||[]);const gone=new Set(cat.deleted||[]);
- const parts=hash.slice(3).split('~'), items={};
- K.forEach((k,j)=>items[k]=dec(parts[j]).filter(n=>!gone.has(n)).map((n,i)=>({code:`${CAT[k].p}-${pad(i+1)}`,n})));
+ const parts=hash.slice(3).split('~'), items={}, order=hash.startsWith('#d=')?['f','s','w']:K;
+ K.forEach(k=>items[k]=[]);order.forEach((k,j)=>items[k]=dec(parts[j]).filter(n=>!gone.has(n)).map((n,i)=>({code:`${CAT[k].p}-${pad(i+1)}`,n})));
  const key='cl_'+hash.length+'_'+hash.slice(-12);
- const st=JSON.parse(localStorage[key]||'{"f":[],"s":[],"w":[]}');
+ const st=norm(JSON.parse(localStorage[key]||'{}'));
  const saveSt=()=>localStorage[key]=JSON.stringify(st);
  const find=code=>{for(const k of K){const it=items[k].find(i=>i.code==code);if(it)return[k,it]}};
  K.forEach(k=>st[k]=st[k].filter(c=>find(c)));
@@ -274,7 +280,7 @@ async function client(hash){
     items[tab].map(it=>`<div class="card ${st[tab].includes(it.code)?'sel':''}" onclick="_open('${it.code}')"><img loading="lazy" src="${src(it.n,1)}"><div class="code">${it.code}</div></div>`).join('')+'</div>';
   }
   h+='<nav>'+tabs.map(k=>{const n=k=='sum'?0:st[k].length;
-   return `<button class="${tab==k?'on':''}" onclick="_go('${k}')"><b>${k=='sum'?'✓':CAT[k].ic}</b>${k=='sum'?'Η επιλογή μου':CAT[k].name}${n?`<i>${n}</i>`:''}</button>`}).join('')+'</nav>';
+   return `<button class="${tab==k?'on':''}" onclick="_go('${k}')"><b>${k=='sum'?'✓':CAT[k].ic}</b>${k=='sum'?'Η επιλογή μου':CAT[k].short}${n?`<i>${n}</i>`:''}</button>`}).join('')+'</nav>';
   app.innerHTML=h;
   const s=$('#send');if(s)s.onclick=async()=>{
    const nm=localStorage.cl_nm||'', nt=localStorage.cl_nt||'', ks=K.filter(k=>items[k].length);
@@ -328,7 +334,7 @@ function expired(){document.body.className='';app.innerHTML=HEAD('')+`<div class
  // ο κωδικός μένει στη διεύθυνση, ώστε η «Προσθήκη στην οθόνη αφετηρίας» να τον κρατά
  if(!q&&!location.hash&&localStorage.owner_ok===OWNER_HASH&&okey())history.replaceState(null,'',location.pathname+'?k='+encodeURIComponent(okey()))
  if(!ON_CF&&location.hostname!=='127.0.0.1'){                       // παλιά διεύθυνση (GitHub): μεταφορά στο Cloudflare
-  if(location.hash.startsWith('#d='))return location.replace(CF+'/'+location.hash);
+  if(location.hash.startsWith('#d=')||location.hash.startsWith('#e='))return location.replace(CF+'/'+location.hash);
   if(localStorage.owner_ok===OWNER_HASH&&okey()){
    app.innerHTML=HEAD('Μεταφορά στη νέα διεύθυνση…');
    try{const st=await api.state();if(!localStorage.cf_seeded){const pub=await loadPublicCatalog();let c=pub;const l=localStorage.cat_local;if(l){try{c=mergeNew(JSON.parse(l),pub)}catch(e){}}
@@ -337,7 +343,7 @@ function expired(){document.body.className='';app.innerHTML=HEAD('')+`<div class
    return location.replace(CF+'/?k='+encodeURIComponent(okey()))}
  }
  const h=location.hash;
- if(h.startsWith('#d='))return client(h);          // ισχύοντες σύνδεσμοι πελατών
+ if(h.startsWith('#d=')||h.startsWith('#e='))return client(h);          // ισχύοντες σύνδεσμοι πελατών
  if(h.startsWith('#c='))return expired();          // παλιοί σύνδεσμοι: έληξαν
  if(localStorage.owner_ok===OWNER_HASH)return adminGate();
  if(localStorage.send_ok===SEND_HASH){if(!q&&!location.hash)history.replaceState(null,'',location.pathname+'?k='+encodeURIComponent(localStorage.send_key));return sendOnly()}
