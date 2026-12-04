@@ -80,7 +80,8 @@ input,textarea{width:100%;font:16px -apple-system,sans-serif;padding:12px;border
 .ephotos{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
 .eph{position:relative;flex:0 0 110px}.eph img{width:110px;height:110px;object-fit:cover;border-radius:10px;display:block}
 .eph .rmp{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--red);color:#fff;font-size:13px}
-.eph .main{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px}
+.eph .mkm{position:absolute;left:4px;bottom:4px;border:0;background:#fff;color:var(--ink);font-size:12px;font-weight:600;padding:5px 7px;border-radius:8px;box-shadow:0 1px 3px #0004}
+.eph .main{background:var(--gold)!important;position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px}
 .eadd{flex:0 0 110px;height:110px;border:2px dashed #cfc8bb;border-radius:10px;background:none;font-size:26px;color:var(--muted)}.eadd small{display:block;font-size:12px}
 /* admin */
 
@@ -219,11 +220,11 @@ async function ownerPreview(k){
   app.innerHTML=HEAD(CAT[k].name+' · Επεξεργασία επιλογών')+
   `<div class="ptools"><button class="btn light" id="pback">← Πίσω</button><button class="btn light" id="padd">＋ Νέα επιλογή</button><button class="btn mid send" id="psend">📤 Στείλε</button></div>
    <input type="file" id="pfile" accept="image/*" multiple hidden>
-   <div class="intro">Γράψτε όνομα σε κάθε επιλογή και προσθέστε έως 3 φωτογραφίες. Η πρώτη φωτογραφία είναι η κύρια. Αποθηκεύεται αυτόματα.</div><div class="list">`+
+   <div class="intro">Γράψτε όνομα σε κάθε επιλογή και προσθέστε έως 3 φωτογραφίες. Πατήστε «★ Κύρια» σε όποια φωτογραφία θέλετε να φαίνεται πρώτη. Αποθηκεύεται αυτόματα.</div><div class="list">`+
    (cat[k].length?cat[k].map((n,i)=>{const x=it(n);return `<div class="eitem" data-n="${n}">
      <div class="ehead"><b>${CAT[k].p}-${pad(i+1)}</b><input class="ename" data-n="${n}" value="${esc(x.name||'')}" placeholder="Όνομα (π.χ. Δρύινο μασίφ)">
       <button data-mv="-1" title="Πάνω">↑</button><button data-mv="1" title="Κάτω">↓</button><button class="x" data-rmi title="Αφαίρεση">✕</button></div>
-     <div class="ephotos">${x.photos.map((p,j)=>`<div class="eph"><img src="${src(p)}" data-p="${p}">${j?`<button class="rmp" data-rmp="${p}">✕</button>`:'<span class="main">Κύρια</span>'}</div>`).join('')}
+     <div class="ephotos">${x.photos.map((p,j)=>`<div class="eph"><img src="${src(p)}" data-p="${p}">${j?`<button class="rmp" data-rmp="${p}">✕</button><button class="mkm" data-mkm="${p}">★ Κύρια</button>`:'<span class="main">★ Κύρια</span>'}</div>`).join('')}
       ${x.photos.length<3?'<button class="eadd" data-addp>＋<small>φωτογραφία</small></button>':''}</div></div>`}).join('')
     :'<div class="empty">Δεν υπάρχουν επιλογές. Πατήστε «＋ Νέα επιλογή».</div>')+'</div>';
   $('#pback').onclick=back;$('#psend').onclick=()=>shareCat(cat,k);
@@ -236,6 +237,7 @@ async function ownerPreview(k){
     cat[k]=cat[k].filter(x=>x!=n);render();if(await save())toast('Αφαιρέθηκε ✓')};
    el.querySelectorAll('[data-rmp]').forEach(b=>b.onclick=async()=>{if(!confirm('Να αφαιρεθεί αυτή η φωτογραφία από την επιλογή;'))return;
     const x=it(n);x.photos=x.photos.filter(p=>p!=+b.dataset.rmp);render();save()});
+   el.querySelectorAll('[data-mkm]').forEach(b=>b.onclick=async()=>{const x=it(n),p=+b.dataset.mkm;x.photos=[p,...x.photos.filter(q=>q!=p)];render();if(await save())toast('Άλλαξε η κύρια φωτογραφία ✓',2000)});
    el.querySelectorAll('.eph img').forEach(im=>im.onclick=()=>showView(src(+im.dataset.p,1),el.querySelector('b').textContent));
    const add=el.querySelector('[data-addp]');if(add)add.onclick=()=>{target=n;$('#pfile').click()};
   });
